@@ -11,8 +11,7 @@ The project consists of a mobile application that allows users to learn the mean
 of **idiomatic expressions** in English, helping them expand their vocabulary 
 and improve their language proficiency.  
 
-The user focuses on topics of interest such as TV series, technology, science, finance,
-and similar subjects, integrating learning also through *memory games*.
+The user focuses on topics of interest such as TV series, technology, science, finance, and similar subjects, integrating learning also through *memory games*.
 
 ## Architecture
 
