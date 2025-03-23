@@ -1,12 +1,15 @@
 {
   "scripts": {
     "vercel-local": "vercel dev",
-    "vercel-deploy": "vercel --prod"
+    "vercel-deploy": "vercel --prod",
+    "vercel-login": "vercel login"
   },
   "dependencies": {
     "express": "^4.21.2",
     "dotenv": "^16.4.7",
-    "neo4j-driver": "^5.28.1"
+    "neo4j-driver": "^5.28.1",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^4.6.3"
   },
   "devDependencies": {
     "vercel": "^41.4.1"
