@@ -1,7 +1,6 @@
 {
     "entryPoints": ["app/**/*.tsx"], 
-    "out": "docs",
-    "exclude": ["**/*.test.tsx"],
+    "out": "../docs/frontend",
+    "exclude": ["**/*.test.tsx", "**/_*.tsx"],
     "hideGenerator": true
 }
-  
