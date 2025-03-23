@@ -1,0 +1,12 @@
+{
+  "scripts": {
+    "vercel-local": "vercel dev"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {
+    "vercel": "^41.4.1"
+  }
+}
