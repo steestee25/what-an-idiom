@@ -1,10 +1,12 @@
 {
   "scripts": {
-    "vercel-local": "vercel dev"
+    "vercel-local": "vercel dev",
+    "vercel-deploy": "vercel --prod"
   },
   "dependencies": {
     "express": "^4.21.2",
-    "dotenv": "^16.4.7"
+    "dotenv": "^16.4.7",
+    "neo4j-driver": "^5.28.1"
   },
   "devDependencies": {
     "vercel": "^41.4.1"
