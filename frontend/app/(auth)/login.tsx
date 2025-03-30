@@ -1,3 +1,9 @@
+/**
+ * @module Login
+ * @description This module renders the login screen for guest user registration/login.
+ * The component includes a Google sign-in button, displays the app brand, and shows an illustration.
+ * It leverages Clerk's SSO for authentication and integrates with Expo for font loading and app loading.
+ */
 import { View, Text, Image, TouchableOpacity } from 'react-native'
 import { styles } from '../../styles/auth.styles'
 import { COLORS } from '../../constants/theme'
@@ -9,6 +15,18 @@ import AppLoading from 'expo-app-loading';
 import { useFonts } from 'expo-font';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 
+
+/**
+ * Login component that renders the guest user registration/login screen.
+ *
+ * This component performs the following tasks:
+ * - Loads custom fonts using Expo's `useFonts` hook.
+ * - Displays a loading screen until fonts are loaded.
+ * - Renders the brand, illustration, and login sections.
+ * - Implements Google Single Sign-On (SSO) flow using Clerk.
+ *
+ * @returns {JSX.Element} A React element representing the login screen.
+ */
 export default function login() {
 
   const {startSSOFlow} = useSSO();
@@ -22,6 +40,17 @@ export default function login() {
     return <AppLoading />;
   }
 
+  /**
+  * Handles the Google Sign-In process.
+  *
+  * This asynchronous function initiates the SSO flow for Google authentication.
+  * Upon successful authentication, it activates the session and redirects the user to the main tabs route.
+  * In case of any error during the OAuth process, the error is logged to the console.
+  *
+  * @async
+  * @function handleGoogleSignIn
+  * @returns {Promise<void>} A promise that resolves when the sign-in process is complete.
+  */
   const handleGoogleSignIn = async () => {
     try {
       const {createdSessionId, setActive} = await startSSOFlow({strategy: "oauth_google"})
