@@ -17,8 +17,10 @@ import FontAwesome from '@expo/vector-icons/FontAwesome';
 
 
 /**
+ * @function login
  * Login component that renders the guest user registration/login screen.
  *
+ * @description 
  * This component performs the following tasks:
  * - Loads custom fonts using Expo's `useFonts` hook.
  * - Displays a loading screen until fonts are loaded.
@@ -41,14 +43,15 @@ export default function login() {
   }
 
   /**
+   * @async
+   * @function handleGoogleSignIn
   * Handles the Google Sign-In process.
   *
+  * @description
   * This asynchronous function initiates the SSO flow for Google authentication.
   * Upon successful authentication, it activates the session and redirects the user to the main tabs route.
   * In case of any error during the OAuth process, the error is logged to the console.
   *
-  * @async
-  * @function handleGoogleSignIn
   * @returns {Promise<void>} A promise that resolves when the sign-in process is complete.
   */
   const handleGoogleSignIn = async () => {
