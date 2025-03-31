@@ -15,23 +15,11 @@ import AppLoading from 'expo-app-loading';
 import { useFonts } from 'expo-font';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 
-/**
- * Handles the Google Sign-In process.
- *
- * @inner
- * @function handleGoogleSignIn
- * @async
- * @description This asynchronous function initiates the SSO flow for Google authentication.
- * Upon successful authentication, it activates the session and redirects the user to the main tabs route.
- * In case of any error during the OAuth process, the error is logged to the console.
- *
- * @returns {Promise<void>} A promise that resolves when the sign-in process is complete.
- */
 
 /**
+ * @function login
  * Login component that renders the guest user registration/login screen.
  *
- * @function login
  * @description 
  * This component performs the following tasks:
  * - Loads custom fonts using Expo's `useFonts` hook.
