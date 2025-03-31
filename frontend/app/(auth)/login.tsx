@@ -53,6 +53,8 @@ export default function login() {
   * In case of any error during the OAuth process, the error is logged to the console.
   *
   * @returns {Promise<void>} A promise that resolves when the sign-in process is complete.
+  * @inner
+  * @memberof login
   */
   const handleGoogleSignIn = async () => {
     try {
