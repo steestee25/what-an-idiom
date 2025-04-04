@@ -80,7 +80,7 @@ export default function login() {
   */
   const handleGoogleSignIn = async () => {
     try {
-      const {createdSessionId, setActive} = await startSSOFlow({strategy: "oauth_google"})
+      const { createdSessionId, setActive } = await startSSOFlow({ strategy: "oauth_google" })
 
       if (setActive && createdSessionId) {
         setActive({ session: createdSessionId });
@@ -92,7 +92,11 @@ export default function login() {
   };
 
   if (!fontsLoaded) {
-    return <AppLoading />;
+    return (
+      <View testID="app-loading">
+        <AppLoading />
+      </View>
+    )
   }
 
   return (
