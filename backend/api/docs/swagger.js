@@ -1,9 +1,10 @@
 const swaggerJSDoc = require('swagger-jsdoc');
+const path = require('path');
 
 const swaggerDefinition = {
   openapi: '3.0.0',
   info: {
-    title: 'Backend API',
+    title: 'My API',
     version: '1.0.0',
     description: 'API Documentation',
   },
@@ -11,7 +12,10 @@ const swaggerDefinition = {
 
 const options = {
   swaggerDefinition,
-  apis: ['./api/api.js'],
+  apis: [
+    path.join(__dirname, '..', 'app.js'),
+    path.join(__dirname, '..', 'routes/*.js')
+  ]
 };
 
 const swaggerSpec = swaggerJSDoc(options);
