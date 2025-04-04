@@ -47,10 +47,9 @@ export default function login() {
     const createUser = async () => {
       try {
         if (isSignedIn && isLoaded && pressedLogin && !callMade) {
-          console.log("entrato");
           const clerkToken = await getToken();
 
-          await fetch("https://backend-theta-hazel-49.vercel.app/user/createUser", {
+          await fetch("what-an-idiom-chsbrq8d2-labprogettazione2025s-projects.vercel.app/user/createUser", {
             method: "POST",
             headers: {
               'Content-Type': 'application/json',

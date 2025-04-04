@@ -49,11 +49,27 @@ const SignOutButton = () => {
 };
 
 const Index = () => {
+  const [data, setData] = useState<string>('');
   const [loading, setLoading] = useState(true);
+  const [token, setToken] = useState<string>('');
+  const { isLoaded, isSignedIn, getToken } = useAuth();
 
-  /*if (loading) {
-    return <ActivityIndicator size="large" color={COLORS.primary} />;
-  }*/
+  useEffect(() => {
+    const retrieveToken = async () => {
+      try {
+        if (isSignedIn && isLoaded) {
+          const clerkToken = await getToken();
+          setLoading(false);
+          setToken(clerkToken!);
+        }
+      } catch (error) {
+        console.log("Error:", error);
+      }
+    };
+
+    retrieveToken();
+  }, [isLoaded, isSignedIn]);
+
 
   return (
     <View style={styles.container}>
@@ -62,6 +78,7 @@ const Index = () => {
         <Text>{data}</Text>
         <SignOutButton />*/
       }
+      <SignOutButton />
     </View>
   );
 };
