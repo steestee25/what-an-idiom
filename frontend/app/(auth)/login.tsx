@@ -49,7 +49,9 @@ export default function login() {
         if (isSignedIn && isLoaded && pressedLogin && !callMade) {
           const clerkToken = await getToken();
 
-          await fetch("what-an-idiom-chsbrq8d2-labprogettazione2025s-projects.vercel.app/user/createUser", {
+          //https://what-an-idiom-local.vercel.app/user/createUser
+          //http://192.168.1.12:3000
+          await fetch("https://what-an-idiom-local.vercel.app/user/createUser", {
             method: "POST",
             headers: {
               'Content-Type': 'application/json',

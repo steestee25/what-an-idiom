@@ -78,6 +78,7 @@ const Index = () => {
         <Text>{data}</Text>
         <SignOutButton />*/
       }
+      <SignOutButton />
     </View>
   );
 };

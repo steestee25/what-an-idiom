@@ -106,7 +106,7 @@ describe('Login Component', () => {
     await waitFor(() => {
       expect(mockGetToken).toHaveBeenCalled();
       expect(global.fetch).toHaveBeenCalledWith(
-        'what-an-idiom-chsbrq8d2-labprogettazione2025s-projects.vercel.app/user/createUser',
+        'https://what-an-idiom-local.vercel.app/user/createUser',
         {
           method: 'POST',
           headers: {
