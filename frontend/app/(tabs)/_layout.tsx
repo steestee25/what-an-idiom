@@ -4,8 +4,8 @@ import { BottomNavigation, Provider as PaperProvider, MD3LightTheme as DefaultTh
 import Feather from '@expo/vector-icons/Feather';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import HomeRoute from './home'; // Importing HomeRoute from index.tsx
-import VocabularyRoute from './vocabulary'; // Importing HomeRoute from vocabulary.tsx
-import DiscoverRoute from './discover'; // Importing HomeRoute from discover.tsx
+import VocabularyRoute from './vocabulary'; // Importing VocabularyRoute from vocabulary.tsx
+import DiscoverRoute from './index'; // Importing DiscoverRoute from index.tsx
 
 import theme from '../../constants/theme'; 
 

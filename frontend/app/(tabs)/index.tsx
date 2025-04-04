@@ -28,6 +28,7 @@ import { useClerk } from '@clerk/clerk-expo';
 import { useAuth } from '@clerk/clerk-expo';
 import { useRouter } from "expo-router";
 import { Button } from 'react-native';
+import { COLORS } from '@/constants/theme';
 
 const SignOutButton = () => {
   const { signOut } = useClerk();
@@ -48,62 +49,19 @@ const SignOutButton = () => {
 };
 
 const Index = () => {
-  const [data, setData] = useState<string>('');
   const [loading, setLoading] = useState(true);
-  const { isLoaded, isSignedIn, getToken } = useAuth();
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        //Usando Vercel (cloud)
-        //const response = await fetch("https://prova-pipeline-2.vercel.app/db");
-        
-        //Usando il server locale (trovare ip, con linux: ifconfig, con windows: ipconfig)
-        //const response = await fetch("http://192.168.1.66:3000/dummy");
-
-        /*Usando il server locale su un endpoint protetto
-        const token = await getToken();
-        const response = await fetch("http://192.168.1.66:3000/protected", {
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`
-          }
-        });*/
-        
-        //Usando il server locale su un endpoint protetto
-        const token = await getToken();
-        const response = await fetch("https://backend-theta-hazel-49.vercel.app/gemini/example/sharpest%20tool%20in%20the%20shed", {
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`
-          }
-        });
-
-        if (!response.ok) {
-          throw new Error("Network response was not ok");
-        }
-        
-        const jsonData = await response.json();
-        setData(JSON.stringify(jsonData, null, 2));
-      } catch (error) {
-        console.log("Error fetching data:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, [isLoaded, isSignedIn]);
-
-  if (loading) {
-    return <ActivityIndicator size="large" color="#0000ff" />;
-  }
+  /*if (loading) {
+    return <ActivityIndicator size="large" color={COLORS.primary} />;
+  }*/
 
   return (
     <View style={styles.container}>
-      <Text>Text fetched from Vercel:</Text>
-      <Text>{data}</Text>
-      <SignOutButton />
+      {/*
+        <Text>Text fetched from Vercel:</Text>
+        <Text>{data}</Text>
+        <SignOutButton />*/
+      }
     </View>
   );
 };

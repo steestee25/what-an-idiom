@@ -15,6 +15,9 @@ import AppLoading from 'expo-app-loading';
 import { useFonts } from 'expo-font';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 
+import { useAuth } from '@clerk/clerk-expo';
+import React, { useEffect, useState } from 'react';
+
 
 /**
  * @function login
@@ -24,23 +27,45 @@ import FontAwesome from '@expo/vector-icons/FontAwesome';
  * This component performs the following tasks:
  * - Loads custom fonts using Expo's `useFonts` hook.
  * - Displays a loading screen until fonts are loaded.
- * - Renders the brand, illustration, and login sections.
  * - Implements Google Single Sign-On (SSO) flow using Clerk.
  *
  * @returns {JSX.Element} A React element representing the login screen.
  */
 export default function login() {
 
-  const {startSSOFlow} = useSSO();
+  const { startSSOFlow } = useSSO();
   const router = useRouter();
+  const { isLoaded, isSignedIn, getToken } = useAuth();
+  const [pressedLogin, setPressedLogin] = useState(false);
+  const [callMade, setCallMade] = useState(false);
 
   const [fontsLoaded] = useFonts({
     'LeckerliOne-Medium': require('../../assets/fonts/LeckerliOne-Regular.ttf'),
   });
 
-  if (!fontsLoaded) {
-    return <AppLoading />;
-  }
+  useEffect(() => {
+    const createUser = async () => {
+      try {
+        if (isSignedIn && isLoaded && pressedLogin && !callMade) {
+          console.log("entrato");
+          const clerkToken = await getToken();
+
+          await fetch("https://backend-theta-hazel-49.vercel.app/user/createUser", {
+            method: "POST",
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${clerkToken}`
+            }
+          });
+          setCallMade(true);
+        }
+      } catch (error) {
+        console.log("Error:", error);
+      }
+    };
+
+    createUser();
+  }, [isLoaded, isSignedIn, pressedLogin]);
 
   /**
    * @async
@@ -58,14 +83,18 @@ export default function login() {
     try {
       const {createdSessionId, setActive} = await startSSOFlow({strategy: "oauth_google"})
 
-      if(setActive && createdSessionId) {
+      if (setActive && createdSessionId) {
         setActive({ session: createdSessionId });
-        router.replace("/(tabs)")
+        setPressedLogin(true);
       }
     } catch (error) {
       console.log("OAuth error:", error);
     }
   };
+
+  if (!fontsLoaded) {
+    return <AppLoading />;
+  }
 
   return (
     <View style={styles.container}>
@@ -79,7 +108,7 @@ export default function login() {
 
       {/*ILLUSTRATION*/}
       <View style={styles.illustrationContainer}>
-        <Image 
+        <Image
           source={require('../../assets/images/auth-new.png')}
           style={styles.illustration}
           resizeMode="contain"
