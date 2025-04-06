@@ -12,20 +12,21 @@ export const COLORS = {
   myGrey: "#9CA3AF",
   lightBulb: "#EEB648",
   verifiedOut: '#84C69B', 
-  verified: '#C2E7C6'
+  verified: '#C2E7C6',
+  error:'#FF8080'
 } as const;
 
 const theme: MD3Theme = {
   ...DefaultTheme,
   colors: {
     ...DefaultTheme.colors,
-    primary: '#0b6b59',
+    primary: COLORS.primary,
     primaryContainer: '#a1f2db',
-    secondary: '#4b635c',
+    secondary: COLORS.secondary,
     secondaryContainer: COLORS.lighter,
     tertiaryContainer: '#c6e7ff',
-    errorContainer: '#ffdad6',
-    surface: '#fff',
+    errorContainer: COLORS.error,
+    surface: COLORS.background,
     background: COLORS.background,
     elevation: {
       level0: '#fff',
