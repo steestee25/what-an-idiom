@@ -33,7 +33,7 @@ export default function IdiomDetail() {
                     console.log("Token: " + token);
 
                     const encodedIdiom = encodeURIComponent(idiom);
-                    const response = await fetch(`https://prova-p-mu.vercel.app/translation/protected/${encodedIdiom}`, {
+                    const response = await fetch(`https://what-an-idiom-local.vercel.app/translation/protected/${encodedIdiom}`, {
                         headers: {
                             'Content-Type': 'application/json',
                             Authorization: `Bearer ${token}`
