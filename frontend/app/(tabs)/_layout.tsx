@@ -1,5 +1,4 @@
 import * as React from 'react';
-import { Text, View, StyleSheet } from 'react-native';
 import { BottomNavigation, Provider as PaperProvider, MD3LightTheme as DefaultTheme } from 'react-native-paper';
 import Feather from '@expo/vector-icons/Feather';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';

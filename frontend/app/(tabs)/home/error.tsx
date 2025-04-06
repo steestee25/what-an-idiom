@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, Image } from 'react-native';
 import { Text } from 'react-native-paper';
-import { COLORS } from '@/constants/theme';
 import { styles } from '../../../styles/idiomDetailError.styles';
 
 // Define the type for the props
@@ -14,7 +13,7 @@ const Error: React.FC<ErrorProps> = ({ idiom }) => {
         <View style={styles.container}>
             <View style={styles.illustrationContainer}>
                 <Image
-                    source={require('../../../assets/images/error.png')}
+                    source={require('../../../assets/images/home/error.png')}
                     style={styles.illustration}
                     resizeMode="contain"
                 />

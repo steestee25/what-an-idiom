@@ -97,23 +97,20 @@ export default function Home() {
             <View style={[styles.container, { flex: 0.6 }]}>
                 <View style={{ flex: 0.99 }}>
                     {isEditing ? (
-                        <View style={{ flex: 1, padding: 20, justifyContent: 'space-between' }}>
+                        <View style={styles.idiomTextInputView}>
                             <View>
                                 <TextInput
                                     autoFocus
                                     value={inputValue}
                                     onChangeText={handleInputChange}
-                                    style={{
-                                        fontSize: 24,
-                                        color: COLORS.secondary,
-                                    }}
+                                    style={styles.idiomTextInput}
                                     placeholder="Insert idiomatic expression..."
                                     multiline={true}
                                     numberOfLines={3}
                                 />
                             </View>
 
-                            <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginTop: 20 }}>
+                            <View style={styles.searchButton}>
                                 <Button mode="contained" buttonColor={COLORS.primary} onPress={handleSubmit}>
                                     Search
                                 </Button>
@@ -122,7 +119,7 @@ export default function Home() {
 
                     ) : (
                         <TouchableOpacity onPress={handleTextPress}>
-                            <Text variant="headlineLarge" style={{ color: COLORS.secondary, padding: 20 }}>
+                            <Text variant="headlineLarge" style={styles.homeText}>
                                 Insert idiomatic expression...
                             </Text>
                         </TouchableOpacity>

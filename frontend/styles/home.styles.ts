@@ -1,4 +1,3 @@
-// styles/auth.styles.ts
 import { COLORS } from "@/constants/theme";
 import { StyleSheet, Dimensions } from "react-native";
 
@@ -27,7 +26,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 2,
     borderColor: COLORS.primary,
-    top:'-2%'
+    top: '-2%'
   },
   profileText: {
     color: COLORS.myGrey,
@@ -60,5 +59,25 @@ export const styles = StyleSheet.create({
     color: COLORS.secondary,
     textAlign: 'center',
     fontWeight: 'bold'
-  }
+  },
+  homeText: {
+    color: COLORS.secondary,
+    padding: 20,
+    fontFamily: 'ABeeZee-Medium'
+  },
+  idiomTextInputView: {
+    flex: 1,
+    padding: 20,
+    justifyContent: 'space-between'
+  },
+  idiomTextInput: {
+    fontSize: 28,
+    color: COLORS.secondary,
+    fontFamily: "ABeeZee-Medium"
+  },
+  searchButton: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    marginTop: 20
+  },
 });
