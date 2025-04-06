@@ -73,7 +73,7 @@ export const geminiSchema = {
                 properties: {
                     translation: {
                         type: SchemaType.STRING,
-                        description: "Idiom's translation",
+                        description: "Idiom's translation with first letter capitalized",
                         nullable: false,
                     },
                     examplePhraseSourceLanguage: {
