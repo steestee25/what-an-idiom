@@ -20,12 +20,13 @@ export const styles = StyleSheet.create({
     maxHeight: 310,
   },
   errorText:{
+    fontFamily:'ABeeZee-Medium',
     color: COLORS.secondary,
     top:'20%'
   },
   highlightedIdiom:{
+    fontFamily:'ABeeZee-Italic',
     color: COLORS.error, 
-    fontWeight: 'bold', 
-    fontStyle: 'italic'
+    fontSize:28
   }
 });

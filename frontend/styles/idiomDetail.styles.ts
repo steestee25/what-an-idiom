@@ -16,8 +16,8 @@ export const styles = StyleSheet.create({
     borderWidth: 1.5
   },
   chipLanguageText: {
+    fontFamily: 'ABeeZee-Medium',
     color: COLORS.secondary,
-    fontWeight: 'bold'
   },
   chipVerified: {
     borderColor: COLORS.verifiedOut,
@@ -25,8 +25,8 @@ export const styles = StyleSheet.create({
     borderWidth: 1.5
   },
   chipVerifiedText: {
+    fontFamily: 'ABeeZee-Medium',
     color: COLORS.secondary,
-    fontWeight: 'bold'
   },
   onSubmitSeparationBar: {
     top: '4%',
@@ -42,12 +42,37 @@ export const styles = StyleSheet.create({
     borderWidth: 1.5
   },
   chipContextPhrasesText: {
+    fontFamily: 'ABeeZee-Medium',
     color: COLORS.cards,
-    fontWeight: 'bold'
+  },
+  partText: {
+    fontFamily: 'ABeeZee-Medium'
   },
   highlightedText: {
+    fontFamily: 'ABeeZee-Italic',
     color: COLORS.primary,
-    fontStyle: "italic",
-    fontWeight: 'bold'
+    fontSize: 18
   },
+  idiomText: {
+    fontFamily: 'ABeeZee-Medium',
+    color: COLORS.secondary,
+    left: '2%'
+  },
+  translationText: {
+    fontFamily: 'ABeeZee-Medium',
+    color: COLORS.primary,
+    left: '2%'
+  },
+  examplesView: {
+    marginBottom: 10,
+    flexDirection: 'row',
+    paddingTop: 5
+  },
+  examplePhraseSourceLanguage: {
+    color: COLORS.secondary
+  },
+  examplePhraseTargetLanguage: {
+    paddingTop: 10,
+    color: COLORS.secondary
+  }
 });

@@ -129,7 +129,7 @@ export default function IdiomDetail() {
                 <View style={{ padding: 20, gap: 20 }}>
                     {!isValidIdiom ? (
                         <View>
-                            <ErrorView idiom={idiom}/>
+                            <ErrorView idiom={idiom} />
                         </View>
                     ) : (
                         <View style={{ gap: 10 }}>
@@ -142,9 +142,11 @@ export default function IdiomDetail() {
                                 </Chip>
                             </View>
 
-                            <Text variant="headlineMedium" style={{ color: COLORS.secondary }}>
-                                {idiom}
-                            </Text>
+                            <View style={{ paddingTop: 10 }}>
+                                <Text variant="headlineMedium" style={styles.idiomText}>
+                                    {idiom}
+                                </Text>
+                            </View>
                             <View style={styles.onSubmitSeparationBar} />
 
                             <View style={{ gap: 10, marginTop: 40 }}>
@@ -156,7 +158,7 @@ export default function IdiomDetail() {
                                 <View style={{ paddingTop: 10 }}>
                                     {translations.map((item, index) => (
                                         <View key={index} style={{ marginBottom: 10 }}>
-                                            <Text variant="headlineMedium" style={{ color: COLORS.primary, left: '2%' }}>
+                                            <Text variant="headlineMedium" style={styles.translationText}>
                                                 • {item.translation}
                                             </Text>
                                         </View>
@@ -184,25 +186,25 @@ export default function IdiomDetail() {
                                                             </Text>
                                                         );
                                                     } else {
-                                                        return <Text key={idx}>{part}</Text>;
+                                                        return <Text key={idx} style={styles.partText}>{part}</Text>;
                                                     }
                                                 });
                                             };
 
                                             return (
-                                                <View key={index} style={{ marginBottom: 10, flexDirection: 'row' }}>
+                                                <View key={index} style={styles.examplesView}>
                                                     <View style={{
                                                         width: 4,
                                                         backgroundColor: COLORS.primary,
                                                         opacity: 0.5,
                                                         marginRight: 10,
-                                                        borderRadius: 100
+                                                        borderRadius: 100,
                                                     }} />
                                                     <View style={{ flex: 1 }}>
-                                                        <Text variant="bodyLarge" style={{ color: COLORS.secondary }}>
+                                                        <Text variant="bodyLarge" style={styles.examplePhraseSourceLanguage}>
                                                             {renderWithHighlights(item.examplePhraseSourceLanguage)}
                                                         </Text>
-                                                        <Text variant="bodyLarge" style={{ color: COLORS.secondary }}>
+                                                        <Text variant="bodyLarge" style={styles.examplePhraseTargetLanguage}>
                                                             {renderWithHighlights(item.examplePhraseTargetLanguage)}
                                                         </Text>
                                                     </View>

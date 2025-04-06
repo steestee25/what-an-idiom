@@ -42,6 +42,7 @@ export default function login() {
   const [fontsLoaded] = useFonts({
     'LeckerliOne-Medium': require('../../assets/fonts/LeckerliOne-Regular.ttf'),
     'ABeeZee-Medium': require('../../assets/fonts/ABeeZee-Regular.ttf'),
+    'ABeeZee-Italic': require('../../assets/fonts/ABeeZee-Italic.ttf'),
   });
 
   useEffect(() => {
