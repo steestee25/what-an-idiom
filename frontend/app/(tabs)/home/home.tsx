@@ -111,7 +111,8 @@ export default function Home() {
                             </View>
 
                             <View style={styles.searchButton}>
-                                <Button mode="contained" buttonColor={COLORS.primary} onPress={handleSubmit}>
+                                <Button mode="contained" buttonColor={COLORS.primary}
+                                    labelStyle={{ fontFamily: 'ABeeZee-Medium'}} onPress={handleSubmit}>
                                     Search
                                 </Button>
                             </View>
@@ -133,8 +134,11 @@ export default function Home() {
             {!isEditing && !isWriting && (
                 <View style={styles.languageContainer}>
                     <View style={styles.langaugeButton}>
-                        <Text variant='bodyLarge' style={styles.langaugeButtonText}>English</Text>
+                        <Text variant='bodyLarge' style={styles.langaugeButtonText}>
+                            English
+                        </Text>
                     </View>
+
                     <FontAwesome6 name="arrow-right" size={24} color={COLORS.secondary} style={{ marginHorizontal: 35 }} />
                     <View style={styles.langaugeButton}>
                         <Text variant='bodyLarge' style={styles.langaugeButtonText}>Italian</Text>

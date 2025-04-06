@@ -56,9 +56,12 @@ export const styles = StyleSheet.create({
     justifyContent: 'center'
   },
   langaugeButtonText: {
+    fontFamily: 'ABeeZee-Medium',
     color: COLORS.secondary,
     textAlign: 'center',
-    fontWeight: 'bold'
+    textShadowColor: COLORS.secondary, 
+    textShadowOffset: { width: 0.5, height: 0.5 }, 
+    textShadowRadius: 1
   },
   homeText: {
     color: COLORS.secondary,

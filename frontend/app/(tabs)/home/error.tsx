@@ -20,7 +20,7 @@ const Error: React.FC<ErrorProps> = ({ idiom }) => {
             </View>
 
             <Text variant="headlineSmall" style={styles.errorText}>
-                This idiom <Text style={styles.highlightedIdiom}>{idiom}</Text> is either not recognized or is offensive.
+                This idiom <Text style={styles.highlightedIdiom}>{idiom}</Text>is either not recognized or is offensive.
             </Text>
 
         </View>
