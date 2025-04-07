@@ -56,7 +56,7 @@ export default function IdiomDetail() {
                     console.log("Token: " + token);
 
                     const encodedIdiom = encodeURIComponent(idiom);
-                    const response = await fetch(`https://what-an-idiom.vercel.app/translation/protected/${encodedIdiom}`, {
+                    const response = await fetch(`https://what-an-idiom-local.vercel.app/translation/protected/${encodedIdiom}`, {
                         headers: {
                             'Content-Type': 'application/json',
                             Authorization: `Bearer ${token}`
@@ -93,7 +93,7 @@ export default function IdiomDetail() {
     }, [isLoaded, isSignedIn]);
 
     if (loading) {
-        return <ActivityIndicator size="large" color={COLORS.primary} />;
+        return <ActivityIndicator testID='loading-indicator' size="large" color={COLORS.primary} />;
     }
 
     const handleBackPress = () => {
@@ -115,7 +115,7 @@ export default function IdiomDetail() {
     return (
         <>
             <Appbar.Header style={{ backgroundColor: COLORS.lighter }}>
-                <Appbar.Action
+                <Appbar.Action testID='back-button'
                     icon={({ size, color }) => (
                         <AntDesign name="arrowleft" size={24} color={COLORS.secondary} />
                     )}

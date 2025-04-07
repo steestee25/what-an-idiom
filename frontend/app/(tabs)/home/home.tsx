@@ -16,6 +16,17 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import AntDesign from '@expo/vector-icons/AntDesign';
 
 import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+
+// Define your navigation parameter types
+type RootStackParamList = {
+  Home: undefined;
+  IdiomDetail: { idiom: string };
+  // Add other screens as needed
+};
+
+// Create a typed navigation hook
+type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 /**
  * @function Home
@@ -38,7 +49,7 @@ export default function Home() {
     const [isWriting, setIsWriting] = useState(false);
     const [inputValue, setInputValue] = useState("");
     const [snackbarVisible, setSnackbarVisible] = useState(false);
-    const navigation = useNavigation();
+    const navigation =  useNavigation<NavigationProp>();
 
     const handleTextPress = () => {
         setIsEditing(true);
