@@ -4,6 +4,7 @@ export const idiomSchema = {
     type: "object",
     properties: {
         isIdiom: {type: "boolean"},
+        isIdiomVerified: {type: "boolean"},
         isOffensive: {type: "boolean"},
         idiom: {type: "string"},
         sourceLanguage: {type: "string"},
@@ -46,6 +47,11 @@ export const geminiSchema = {
             description: "Flag indicating whether the input is offensive or not",
             nullable: false,
         },
+        isIdiomVerified: {
+            type: SchemaType.BOOLEAN,
+            description: "Flag indicating whether the input is coming from Gemini or not (must return always false)",
+            nullable: false
+        },
         idiom: {
             type: SchemaType.STRING,
             description: "Spell-checked searched idiom",
@@ -73,7 +79,7 @@ export const geminiSchema = {
                 properties: {
                     translation: {
                         type: SchemaType.STRING,
-                        description: "Idiom's translation with first letter capitalized",
+                        description: "Idiom's translation (whith first letter capitalized)",
                         nullable: false,
                     },
                     examplePhraseSourceLanguage: {
@@ -92,6 +98,6 @@ export const geminiSchema = {
             }
         }
     },
-    required: ["isIdiom", "isOffensive", "idiom", "sourceLanguage", "targetLanguage", "translations"],
+    required: ["isIdiom", "isIdiomVerified", "isOffensive", "idiom", "sourceLanguage", "targetLanguage", "translations"],
     propertyOrdering: ["isIdiom", "isOffensive", "idiom", "sourceLanguage", "targetLanguage", "translations"]
 };

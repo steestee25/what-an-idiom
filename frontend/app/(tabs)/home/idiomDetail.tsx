@@ -22,6 +22,7 @@ export default function IdiomDetail() {
 
     const [translations, setTranslations] = useState<Translation[]>([]);
     const [isValidIdiom, setIsValidIdiom] = useState<boolean>(true);
+    const [isVerifiedIdiom, setIsVerifiedIdiom] = useState<boolean>(true);
     const [loading, setLoading] = useState<boolean>(true);
     const { isLoaded, isSignedIn, getToken } = useAuth();
 
@@ -33,7 +34,7 @@ export default function IdiomDetail() {
                     console.log("Token: " + token);
 
                     const encodedIdiom = encodeURIComponent(idiom);
-                    const response = await fetch(`https://what-an-idiom-local.vercel.app/translation/protected/${encodedIdiom}`, {
+                    const response = await fetch(`http://192.168.1.12:3000/translation/protected/${encodedIdiom}`, {
                         headers: {
                             'Content-Type': 'application/json',
                             Authorization: `Bearer ${token}`
@@ -55,6 +56,8 @@ export default function IdiomDetail() {
                     } else {
                         setIsValidIdiom(false);
                     }
+
+                    setIsVerifiedIdiom(jsonData.isIdiomVerified);
                 }
             } catch (error: any) {
                 console.log("Error fetching data:", error.message);
@@ -67,14 +70,24 @@ export default function IdiomDetail() {
         fetchTranslation();
     }, [isLoaded, isSignedIn]);
 
-
-
     if (loading) {
         return <ActivityIndicator size="large" color={COLORS.primary} />;
     }
 
     const handleBackPress = () => {
         navigation.goBack();
+    };
+
+    // Function to render the verified chip
+    const renderVerifiedChip = () => {
+        if (isVerifiedIdiom) {
+            return (
+                <Chip mode="outlined" style={styles.chipVerified} textStyle={styles.chipVerifiedText}>
+                    Verified
+                </Chip>
+            );
+        }
+        return null;
     };
 
     return (
@@ -137,9 +150,7 @@ export default function IdiomDetail() {
                                 <Chip mode="outlined" style={styles.chipLanguage} textStyle={styles.chipLanguageText}>
                                     English
                                 </Chip>
-                                <Chip mode="outlined" style={styles.chipVerified} textStyle={styles.chipVerifiedText}>
-                                    Verified
-                                </Chip>
+                                {renderVerifiedChip()}
                             </View>
 
                             <View style={{ paddingTop: 10 }}>
