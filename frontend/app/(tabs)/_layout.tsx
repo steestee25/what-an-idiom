@@ -5,7 +5,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import Home from './home/home';
 import IdiomDetail from './home/idiomDetail';
 import VocabularyRoute from './vocabulary'; // Importing VocabularyRoute from vocabulary.tsx
-import DiscoverRoute from './discover'; // Importing DiscoverRoute from index.tsx
+import DiscoverRoute from './index'; // Importing DiscoverRoute from index.tsx
 
 import theme from '../../constants/theme'; 
 
