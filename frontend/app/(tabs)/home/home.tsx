@@ -1,3 +1,11 @@
+/**
+ * @module Home
+ * @description This module renders the home screen where users can input idiomatic expressions.
+ * The screen adapts between an editable input mode and a static view mode, allows users to navigate
+ * to idiom details, and provides access to language translation suggestions and profile interaction.
+ * 
+ * It includes logic to manage keyboard input, input validation, and UI transitions.
+ */
 import React, { useState, useMemo } from 'react';
 import { View, TextInput, TouchableOpacity, Keyboard } from 'react-native';
 import { Appbar, Provider as PaperProvider, Text, Button, Snackbar } from 'react-native-paper';
@@ -6,16 +14,30 @@ import { styles } from '../../../styles/home.styles';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import AntDesign from '@expo/vector-icons/AntDesign';
-import { useRouter } from 'expo-router';
 
 import { useNavigation } from '@react-navigation/native';
 
+/**
+ * @function Home
+ * Home component that renders the idiom search screen.
+ * 
+ * @description 
+ * This component enables users to:
+ * - Tap to input idiomatic expressions.
+ * - Submit expressions for further exploration.
+ * - Toggle between editing and display mode.
+ * - View and switch languages.
+ * - See a Snackbar alert if input is too short.
+ * 
+ * It manages local state for editing, writing, and error feedback.
+ *
+ * @returns {JSX.Element} A React element representing the home screen UI.
+ */
 export default function Home() {
     const [isEditing, setIsEditing] = useState(false);
     const [isWriting, setIsWriting] = useState(false);
     const [inputValue, setInputValue] = useState("");
     const [snackbarVisible, setSnackbarVisible] = useState(false);
-    const router = useRouter();
     const navigation = useNavigation();
 
     const handleTextPress = () => {
@@ -50,7 +72,7 @@ export default function Home() {
 
 
     const backIcon = useMemo(() => (
-        <Appbar.Action icon={({ size, color }) => (
+        <Appbar.Action  testID="back-button" icon={({ size, color }) => (
             <AntDesign name="arrowleft" size={24} color={COLORS.secondary} />
         )} onPress={handleBackPress} />
     ), []);
@@ -99,7 +121,7 @@ export default function Home() {
                     {isEditing ? (
                         <View style={styles.idiomTextInputView}>
                             <View>
-                                <TextInput
+                                <TextInput testID='idiom-input'
                                     autoFocus
                                     value={inputValue}
                                     onChangeText={handleInputChange}

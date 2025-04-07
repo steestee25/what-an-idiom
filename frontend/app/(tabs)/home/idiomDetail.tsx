@@ -1,4 +1,9 @@
-import React, { useEffect, useState } from 'react';
+/**
+ * @module IdiomDetail
+ * @description This module renders the detailed view of an idiom including its translation and context usage.
+ * The component fetches protected data using an authenticated Clerk session and conditionally displays the idiom’s
+ * validity and verified status. UI elements include chips, translation cards, and context phrases.
+ */import React, { useEffect, useState } from 'react';
 import { View, ScrollView, ActivityIndicator } from 'react-native';
 import { Appbar, Text, Card, Chip } from 'react-native-paper';
 import { COLORS } from '@/constants/theme';
@@ -15,6 +20,18 @@ type Translation = {
     translation: string;
 };
 
+/**
+ * @function IdiomDetail
+ * @description
+ * Renders detailed information about a specific idiom passed via navigation params.
+ * It performs the following tasks:
+ * - Retrieves the idiom and checks for authentication using Clerk.
+ * - Fetches idiom translations and context phrases from the backend.
+ * - Displays validation and verified status via UI chips.
+ * - Renders error screen if idiom is invalid.
+ *
+ * @returns {JSX.Element} A React component rendering idiom details or a loading/error state.
+ */
 export default function IdiomDetail() {
     const navigation = useNavigation();
     const route = useRoute();
@@ -26,6 +43,11 @@ export default function IdiomDetail() {
     const [loading, setLoading] = useState<boolean>(true);
     const { isLoaded, isSignedIn, getToken } = useAuth();
 
+     /**
+     * @description
+     * useEffect to fetch idiom translation data from the server once auth is loaded and user is signed in.
+     * Sets translation data, idiom validity, and verification flags based on the server response.
+     */
     useEffect(() => {
         const fetchTranslation = async () => {
             try {
@@ -34,7 +56,7 @@ export default function IdiomDetail() {
                     console.log("Token: " + token);
 
                     const encodedIdiom = encodeURIComponent(idiom);
-                    const response = await fetch(`http://192.168.1.12:3000/translation/protected/${encodedIdiom}`, {
+                    const response = await fetch(`https://what-an-idiom.vercel.app/translation/protected/${encodedIdiom}`, {
                         headers: {
                             'Content-Type': 'application/json',
                             Authorization: `Bearer ${token}`

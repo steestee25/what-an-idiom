@@ -11,15 +11,15 @@ const PASSWORD = process.env.NEO4J_PASSWORD;
 const driver = neo4j.driver(URI, neo4j.auth.basic(USER, PASSWORD));
 
 export const translate = async (idiom) => {
-  console.log("translate() called with idiom:", idiom);
+  //console.log("translate() called with idiom:", idiom);
 
   const trimmedIdiom = idiom.trim();
-  console.log("Using trimmed idiom:", trimmedIdiom);
+  //console.log("Using trimmed idiom:", trimmedIdiom);
 
   // First, try to query Neo4j for a verified translation in the admin vocabulary
   const session = driver.session();
   try {
-    console.log("Executing Neo4j query...");
+    //console.log("Executing Neo4j query...");
     const cypherQuery = `
       MATCH (u:User {admin: true})-[:HAS_VOCABULARY]->(v:Vocabulary)-[:CONTAINS_IDIOM]->(i:Idiom)
       WHERE toLower(i.expression) CONTAINS toLower($idiom)
@@ -43,7 +43,7 @@ export const translate = async (idiom) => {
         ) AS translations
     `;
     const result = await session.run(cypherQuery, { idiom: trimmedIdiom });
-    console.log("Neo4j query executed. Number of records:", result.records.length);
+    //console.log("Neo4j query executed. Number of records:", result.records.length);
 
     if (result.records.length > 0) {
       const record = result.records[0];
@@ -152,7 +152,7 @@ Incorrect:
 `;
 
   try {
-    console.log("Calling Gemini API with prompt:", prompt);
+    //console.log("Calling Gemini API with prompt:", prompt);
     const resultGemini = await model.generateContent(prompt);
     console.log("Gemini API response received.");
     return JSON.parse(resultGemini.response.text());
