@@ -41,6 +41,8 @@ export default function login() {
 
   const [fontsLoaded] = useFonts({
     'LeckerliOne-Medium': require('../../assets/fonts/LeckerliOne-Regular.ttf'),
+    'ABeeZee-Medium': require('../../assets/fonts/ABeeZee-Regular.ttf'),
+    'ABeeZee-Italic': require('../../assets/fonts/ABeeZee-Italic.ttf'),
   });
 
   useEffect(() => {
@@ -112,7 +114,7 @@ export default function login() {
       {/*ILLUSTRATION*/}
       <View style={styles.illustrationContainer}>
         <Image
-          source={require('../../assets/images/auth-new.png')}
+          source={require('../../assets/images/auth/auth-new.png')}
           style={styles.illustration}
           resizeMode="contain"
         />

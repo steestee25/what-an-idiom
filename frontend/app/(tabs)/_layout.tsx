@@ -1,13 +1,26 @@
 import * as React from 'react';
-import { Text, View, StyleSheet } from 'react-native';
 import { BottomNavigation, Provider as PaperProvider, MD3LightTheme as DefaultTheme } from 'react-native-paper';
 import Feather from '@expo/vector-icons/Feather';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import HomeRoute from './home'; // Importing HomeRoute from index.tsx
+import Home from './home/home';
+import IdiomDetail from './home/idiomDetail';
 import VocabularyRoute from './vocabulary'; // Importing VocabularyRoute from vocabulary.tsx
 import DiscoverRoute from './index'; // Importing DiscoverRoute from index.tsx
 
 import theme from '../../constants/theme'; 
+
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
+const HomeStack = createNativeStackNavigator();
+
+function HomeStackScreen() {
+  return (
+    <HomeStack.Navigator screenOptions={{ headerShown: false }}>
+      <HomeStack.Screen name="HomeScreen" component={Home} />
+      <HomeStack.Screen name="IdiomDetail" component={IdiomDetail} />
+    </HomeStack.Navigator>
+  );
+}
 
 export default function App() {
   const [index, setIndex] = React.useState(0);
@@ -40,7 +53,7 @@ export default function App() {
   };
 
   const renderScene = BottomNavigation.SceneMap({
-    home: HomeRoute,
+    home: HomeStackScreen,
     vocabulary: VocabularyRoute,
     discover: DiscoverRoute,
   });
