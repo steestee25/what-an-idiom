@@ -24,7 +24,6 @@ export const styles = StyleSheet.create({
   },
   appName: {
     fontSize: 30,
-    fontWeight: "700",
     fontFamily: "LeckerliOne-Medium",
     color: COLORS.primary,
     letterSpacing: 0.5,

@@ -11,7 +11,7 @@ jest.mock('expo-router');
 jest.mock('expo-font');
 jest.mock('expo-app-loading');
 jest.mock('../assets/fonts/LeckerliOne-Regular.ttf', () => ({}));
-jest.mock('../assets/images/auth-new.png', () => ({}));
+jest.mock('../assets/images/auth/auth-new.png', () => ({}));
 
 describe('Login Component', () => {
   const mockStartSSOFlow = jest.fn();
