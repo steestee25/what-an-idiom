@@ -2,19 +2,6 @@ import React from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import Home from '../app/(tabs)/home/home'; 
 
-if (typeof global.setImmediate === 'undefined') {
-  // Create the base function
-  const immediateFunc = (callback: (...args: any[]) => void, ...args: any[]) => {
-    return setTimeout(callback, 0, ...args);
-  };
-  
-  // Add the __promisify__ property
-  (immediateFunc as any).__promisify__ = () => Promise.resolve();
-  
-  // Assign to global with proper type casting
-  global.setImmediate = immediateFunc as unknown as typeof global.setImmediate;
-}
-
 jest.mock('@expo/vector-icons/FontAwesome6', () => 'FontAwesome6');
 jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'MaterialCommunityIcons');
 jest.mock('@expo/vector-icons/AntDesign', () => 'AntDesign');

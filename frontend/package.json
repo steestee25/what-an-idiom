@@ -14,7 +14,10 @@
   },
   "jest": {
     "preset": "jest-expo",
-    "testEnvironment": "jsdom"
+    "testEnvironment": "jsdom",
+    "setupFilesAfterEnv": [
+      "./jest.setup.js"
+    ]
   },
   "dependencies": {
     "@clerk/clerk-expo": "^2.9.2",
