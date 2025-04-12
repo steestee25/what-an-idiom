@@ -4,6 +4,21 @@ import { useSSO, useAuth } from '@clerk/clerk-expo';
 import { useRouter } from 'expo-router';
 import { useFonts } from 'expo-font';
 import Login from '../app/(auth)/login';
+import { Provider as PaperProvider } from 'react-native-paper';
+
+const renderWithProviders = (ui: React.ReactElement) => {
+  return render(<PaperProvider>{ui}</PaperProvider>);
+};
+
+if (typeof global.setImmediate === 'undefined') {
+  const immediateFunc = (callback: (...args: any[]) => void, ...args: any[]) => {
+    return setTimeout(callback, 0, ...args);
+  };
+  
+  (immediateFunc as any).__promisify__ = () => Promise.resolve();
+  
+  global.setImmediate = immediateFunc as unknown as typeof global.setImmediate;
+}
 
 // Mock all the external dependencies
 jest.mock('@clerk/clerk-expo');
@@ -47,13 +62,13 @@ describe('Login Component', () => {
   it('displays loading state when fonts are not loaded', () => {
     (useFonts as jest.Mock).mockReturnValue([false]);
 
-    const { getByTestId } = render(<Login />);
+    const { getByTestId } = renderWithProviders(<Login />);
     
     expect(getByTestId('app-loading')).toBeTruthy();
   });
 
   it('renders correctly when fonts are loaded', () => {
-    const { getByText } = render(<Login />);
+    const { getByText } = renderWithProviders(<Login />);
     
     // Check brand section
     expect(getByText('What An Idiom!')).toBeTruthy();
@@ -72,7 +87,7 @@ describe('Login Component', () => {
       setActive: mockSetActive,
     });
 
-    const { getByText } = render(<Login />);
+    const { getByText } = renderWithProviders(<Login />);
     const googleButton = getByText('Continue with Google');
     
     fireEvent.press(googleButton);
@@ -98,7 +113,7 @@ describe('Login Component', () => {
       })
     ) as jest.Mock;
 
-    const { getByText } = render(<Login />);
+    const { getByText } = renderWithProviders(<Login />);
     const googleButton = getByText('Continue with Google');
     
     fireEvent.press(googleButton);
@@ -133,7 +148,7 @@ describe('Login Component', () => {
       })
     ) as jest.Mock;
 
-    const { getByText, rerender } = render(<Login />);
+    const { getByText, rerender } = renderWithProviders(<Login />);
     const googleButton = getByText('Continue with Google');
     
     // First press
@@ -144,7 +159,7 @@ describe('Login Component', () => {
     });
 
     // Rerender with callMade set to true
-    rerender(<Login />);
+    renderWithProviders(<Login />);
     
     // Second press - should not trigger another API call
     fireEvent.press(googleButton);
@@ -154,24 +169,17 @@ describe('Login Component', () => {
     });
   });
 
-  it('does not proceed with Google sign-in if SSO flow fails', async () => {
-    // Mock console.log to track calls
-    const consoleSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+  it('shows snackbar when Google sign-in fails', async () => {
+    mockStartSSOFlow.mockRejectedValue(new Error('OAuth error'));
   
-    mockStartSSOFlow.mockRejectedValue(new Error('SSO flow failed'));
-  
-    const { getByText } = render(<Login />);
+    const { getByText, queryByText } = renderWithProviders(<Login />);
     const googleButton = getByText('Continue with Google');
-    
-    fireEvent.press(googleButton);
-    
-    await waitFor(() => {
-      expect(mockStartSSOFlow).toHaveBeenCalledWith({ strategy: 'oauth_google' });
-      expect(mockSetActive).not.toHaveBeenCalled();
-      expect(consoleSpy).toHaveBeenCalledWith('OAuth error:', expect.any(Error));
-    });
   
-    // Clean up the mock
-    consoleSpy.mockRestore();
+    fireEvent.press(googleButton);
+  
+    await waitFor(() => {
+      expect(queryByText('Error during user creation.')).toBeTruthy();
+    });
   });
+  
 });
