@@ -10,16 +10,6 @@ const renderWithProviders = (ui: React.ReactElement) => {
   return render(<PaperProvider>{ui}</PaperProvider>);
 };
 
-if (typeof global.setImmediate === 'undefined') {
-  const immediateFunc = (callback: (...args: any[]) => void, ...args: any[]) => {
-    return setTimeout(callback, 0, ...args);
-  };
-  
-  (immediateFunc as any).__promisify__ = () => Promise.resolve();
-  
-  global.setImmediate = immediateFunc as unknown as typeof global.setImmediate;
-}
-
 // Mock all the external dependencies
 jest.mock('@clerk/clerk-expo');
 jest.mock('expo-router');

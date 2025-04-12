@@ -1,3 +1,12 @@
+/**
+ * @module Error
+ * @description 
+ * This module renders an error message when a provided idiom is either unrecognized or deemed offensive.
+ * The component displays an illustration along with a headline that includes the problematic idiom.
+ * 
+ * @param {IdiomDetailErrorProps} props - An object containing the idiom.
+ * @returns {JSX.Element} A React element representing the error message screen.
+ */
 import React from 'react';
 import { View, Image } from 'react-native';
 import { Text } from 'react-native-paper';

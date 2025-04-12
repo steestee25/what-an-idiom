@@ -2,16 +2,6 @@ import React from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import Home from '../app/(tabs)/home/home'; 
 
-if (typeof global.setImmediate === 'undefined') {
-  const immediateFunc = (callback: (...args: any[]) => void, ...args: any[]) => {
-    return setTimeout(callback, 0, ...args);
-  };
-  
-  (immediateFunc as any).__promisify__ = () => Promise.resolve();
-  
-  global.setImmediate = immediateFunc as unknown as typeof global.setImmediate;
-}
-
 jest.mock('@expo/vector-icons/FontAwesome6', () => 'FontAwesome6');
 jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'MaterialCommunityIcons');
 jest.mock('@expo/vector-icons/AntDesign', () => 'AntDesign');
