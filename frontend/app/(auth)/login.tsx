@@ -17,6 +17,7 @@ import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { useAuth } from '@clerk/clerk-expo';
 import React, { useEffect, useState } from 'react';
 
+import { createUser } from '../../api/user';
 
 /**
  * @function login
@@ -30,7 +31,7 @@ import React, { useEffect, useState } from 'react';
  *
  * @returns {JSX.Element} A React element representing the login screen.
  */
-export default function login() {
+export default function Login() {
 
   const { startSSOFlow } = useSSO();
   const { isLoaded, isSignedIn, getToken } = useAuth();
@@ -43,27 +44,22 @@ export default function login() {
     'ABeeZee-Italic': require('../../assets/fonts/ABeeZee-Italic.ttf'),
   });
 
-  useEffect(() => {
-    const createUser = async () => {
-      try {
-        if (isSignedIn && isLoaded && pressedLogin && !callMade) {
-          const clerkToken = await getToken();
 
-          await fetch("https://what-an-idiom.vercel.app/user/createUser", {
-            method: "POST",
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${clerkToken}`
-            }
-          });
+  useEffect(() => {
+    const handleUserCreation = async () => {
+      if (isSignedIn && isLoaded && pressedLogin && !callMade) {
+        try {
+          const token = await getToken();
+          // Use the extracted API function to create a user
+          await createUser(token);
           setCallMade(true);
+        } catch (error) {
+          console.error("Error during user creation:", error);
         }
-      } catch (error) {
-        console.log("Error:", error);
       }
     };
 
-    createUser();
+    handleUserCreation();
   }, [isLoaded, isSignedIn, pressedLogin]);
 
   /**
