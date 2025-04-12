@@ -11,15 +11,12 @@ const PASSWORD = process.env.NEO4J_PASSWORD;
 const driver = neo4j.driver(URI, neo4j.auth.basic(USER, PASSWORD));
 
 export const translate = async (idiom) => {
-  //console.log("translate() called with idiom:", idiom);
 
   const trimmedIdiom = idiom.trim();
-  //console.log("Using trimmed idiom:", trimmedIdiom);
 
   // First, try to query Neo4j for a verified translation in the admin vocabulary
   const session = driver.session();
   try {
-    //console.log("Executing Neo4j query...");
     const cypherQuery = `
       MATCH (u:User {admin: true})-[:HAS_VOCABULARY]->(v:Vocabulary)-[:CONTAINS_IDIOM]->(i:Idiom)
       WHERE toLower(i.expression) CONTAINS toLower($idiom)
@@ -43,7 +40,6 @@ export const translate = async (idiom) => {
         ) AS translations
     `;
     const result = await session.run(cypherQuery, { idiom: trimmedIdiom });
-    //console.log("Neo4j query executed. Number of records:", result.records.length);
 
     if (result.records.length > 0) {
       const record = result.records[0];
@@ -75,19 +71,13 @@ export const translate = async (idiom) => {
         translations: translations
       };
     }
-    else {
-      console.log("No verified translations found in Neo4j.");
-    }
   } catch (error) {
-    console.error("Neo4j query error:", error);
+    throw new Error(`Neo4j query error: ${error.message}`);
   } finally {
     await session.close();
-    console.log("Neo4j session closed.");
   }
 
-
   // Fallback: if no verified translation is found, call the Gemini API
-  console.log("Falling back to Gemini API.");
   const model = genAI.getGenerativeModel({
     model: "gemini-2.0-flash",
     generationConfig: {
@@ -152,12 +142,9 @@ Incorrect:
 `;
 
   try {
-    //console.log("Calling Gemini API with prompt:", prompt);
     const resultGemini = await model.generateContent(prompt);
-    console.log("Gemini API response received.");
     return JSON.parse(resultGemini.response.text());
   } catch (error) {
-    console.error("Error calling Gemini API:", error);
-    throw error;
+    throw new Error(`Error calling Gemini API: ${error.message}`);
   }
 };
