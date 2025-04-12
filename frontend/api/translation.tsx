@@ -22,7 +22,6 @@ export async function fetchTranslation(idiom: string, token: string | null) {
 
     return await response.json();
   } catch (error) {
-    console.error("Error fetching translation:", error);
     throw error;
   }
 }
