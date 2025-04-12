@@ -2,7 +2,7 @@
  * @module Home
  * @description This module renders the home screen where users can input idiomatic expressions.
  * The screen adapts between an editable input mode and a static view mode, allows users to navigate
- * to idiom details, and provides access to language translation suggestions and profile interaction.
+ * to idiom details, and provides access to language translation hints and profile interaction.
  * 
  * It includes logic to manage keyboard input, input validation, and UI transitions.
  */
@@ -15,12 +15,8 @@ import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import AntDesign from '@expo/vector-icons/AntDesign';
 import { useNavigation } from '@react-navigation/native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { RootStackParamList } from '@/types/translation/rootStackParamList';
-
-// Create a typed navigation hook
-type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
+import { NavigationProp } from '@/types';
 
 /**
  * @function Home
