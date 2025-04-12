@@ -3,11 +3,9 @@ import { View, Image } from 'react-native';
 import { Text } from 'react-native-paper';
 import { styles } from '../../../styles/idiomDetailError.styles';
 
-interface ErrorProps {
-    idiom: string;
-}
+import { IdiomDetailErrorProps } from '@/types';
 
-export default function Error({ idiom }: ErrorProps) {
+export default function Error({ idiom }: IdiomDetailErrorProps) {
     return (
         <View style={styles.container}>
             <View style={styles.illustrationContainer}>

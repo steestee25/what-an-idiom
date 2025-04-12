@@ -16,12 +16,7 @@ import { useAuth } from '@clerk/clerk-expo';
 import ErrorView from './error';
 
 import { fetchTranslation } from '../../../api/translation';
-
-type Translation = {
-  examplePhraseSourceLanguage: string;
-  examplePhraseTargetLanguage: string;
-  translation: string;
-};
+import { Translation } from '@/types';
 
 /**
  * @function IdiomDetail

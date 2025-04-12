@@ -18,12 +18,7 @@ import AntDesign from '@expo/vector-icons/AntDesign';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-// Define your navigation parameter types
-type RootStackParamList = {
-  Home: undefined;
-  IdiomDetail: { idiom: string };
-  // Add other screens as needed
-};
+import { RootStackParamList } from '@/types/translation/rootStackParamList';
 
 // Create a typed navigation hook
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
