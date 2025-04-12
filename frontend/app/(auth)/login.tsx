@@ -5,7 +5,7 @@
  * It leverages Clerk's SSO for authentication and integrates with Expo for font loading and app loading.
  */
 import { View, Text, Image, TouchableOpacity } from 'react-native'
-import { styles } from '../../styles/auth.styles'
+import { styles } from '../../styles/login/auth.styles'
 import { COLORS } from '../../constants/theme'
 import { Ionicons } from '@expo/vector-icons';
 import { useSSO } from '@clerk/clerk-expo';

@@ -8,7 +8,7 @@ import React, { useEffect, useState } from 'react';
 import { View, ScrollView, ActivityIndicator } from 'react-native';
 import { Appbar, Text, Card, Chip } from 'react-native-paper';
 import { COLORS } from '@/constants/theme';
-import { styles } from '../../../styles/idiomDetail.styles';
+import { styles } from '../../../styles/home/idiomDetail.styles';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import AntDesign from '@expo/vector-icons/AntDesign';
 import { useNavigation, useRoute } from '@react-navigation/native';

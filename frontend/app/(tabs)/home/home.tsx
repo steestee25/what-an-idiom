@@ -10,7 +10,7 @@ import React, { useState, useMemo } from 'react';
 import { View, TextInput, TouchableOpacity, Keyboard } from 'react-native';
 import { Appbar, Provider as PaperProvider, Text, Button, Snackbar } from 'react-native-paper';
 import { COLORS } from "@/constants/theme";
-import { styles } from '../../../styles/home.styles';
+import { styles } from '../../../styles/home/home.styles';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import AntDesign from '@expo/vector-icons/AntDesign';

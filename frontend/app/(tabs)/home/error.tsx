@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Image } from 'react-native';
 import { Text } from 'react-native-paper';
-import { styles } from '../../../styles/idiomDetailError.styles';
+import { styles } from '../../../styles/home/idiomDetailError.styles';
 
 import { IdiomDetailErrorProps } from '@/types';
 
