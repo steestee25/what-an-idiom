@@ -33,7 +33,7 @@ The application follows a **React Native** frontend with a **Node.js backend** d
 2. **Backend (Node.js on Vercel)**
     - Handles API requests from the mobile application.
     - Checks for translations in the **Neo4j Aura** database.
-    - If a translation is unavailable, fetches it from the **Reverso API [**[reverso-api - npm](https://www.npmjs.com/package/reverso-api)**]**.
+    - If a translation is unavailable, fetches it from the **Gemini API**.
     - Returns the translation to the frontend.
 3. **Database (Neo4j Aura)**
     - Models users, along with their vocabulary and idiom collections.
@@ -41,7 +41,7 @@ The application follows a **React Native** frontend with a **Node.js backend** d
 4. **Authentication (Clerk)**
     - Users can log in using their Google account.
     - Ensures secure access.
-5. **External Translation API (Reverso API)**
+5. **External Translation API (Gemini API)**
     - Provides idiom translations when not available in the database.
 
 #### **Workflow**
@@ -51,7 +51,7 @@ The application follows a **React Native** frontend with a **Node.js backend** d
 3. If not found, a request is sent to the **Node.js backend (Vercel)**.
 4. The backend queries the **Neo4j Aura database** for translations.
 5. If a translation is found in the database, it is returned to the frontend.
-6. If not found, the backend fetches the translation from **Reverso API** and returns it to the frontend.
+6. If not found, the backend fetches the translation from **Gemini API** and returns it to the frontend.
 7. The mobile app caches the response for improved performance in future requests.
 
 ### **Technology Stack**
@@ -62,7 +62,7 @@ The application follows a **React Native** frontend with a **Node.js backend** d
 | **Backend** | Node.js (Vercel) |
 | **Database** | Neo4j Aura |
 | **Authentication** | Clerk (Google Login) |
-| **Translation API** | Reverso API |
+| **Translation API** | Gemini API |
 | **Caching** | Local storage (Mobile) |
 
 ### Image Credits
