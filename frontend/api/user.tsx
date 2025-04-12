@@ -21,7 +21,6 @@ export async function createUser(token: string | null) {
   
       return await response.json();
     } catch (error) {
-      console.error("Error creating user:", error);
       throw error;
     }
   }

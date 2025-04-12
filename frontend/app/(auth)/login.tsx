@@ -4,18 +4,17 @@
  * The component includes a Google sign-in button, displays the app brand, and shows an illustration.
  * It leverages Clerk's SSO for authentication and integrates with Expo for font loading and app loading.
  */
+import React, { useEffect, useState } from 'react';
 import { View, Text, Image, TouchableOpacity } from 'react-native'
 import { styles } from '../../styles/login/auth.styles'
 import { COLORS } from '../../constants/theme'
 import { Ionicons } from '@expo/vector-icons';
 import { useSSO } from '@clerk/clerk-expo';
-
 import AppLoading from 'expo-app-loading';
 import { useFonts } from 'expo-font';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
-
 import { useAuth } from '@clerk/clerk-expo';
-import React, { useEffect, useState } from 'react';
+import { Snackbar } from 'react-native-paper';
 
 import { createUser } from '../../api/user';
 
@@ -37,6 +36,7 @@ export default function Login() {
   const { isLoaded, isSignedIn, getToken } = useAuth();
   const [pressedLogin, setPressedLogin] = useState(false);
   const [callMade, setCallMade] = useState(false);
+  const [snackbarVisible, setSnackbarVisible] = useState(false);
 
   const [fontsLoaded] = useFonts({
     'LeckerliOne-Medium': require('../../assets/fonts/LeckerliOne-Regular.ttf'),
@@ -50,11 +50,10 @@ export default function Login() {
       if (isSignedIn && isLoaded && pressedLogin && !callMade) {
         try {
           const token = await getToken();
-          // Use the extracted API function to create a user
           await createUser(token);
           setCallMade(true);
         } catch (error) {
-          console.error("Error during user creation:", error);
+          setSnackbarVisible(true);
         }
       }
     };
@@ -70,7 +69,7 @@ export default function Login() {
   * @description
   * This asynchronous function initiates the SSO flow for Google authentication.
   * Upon successful authentication, it activates the session and redirects the user to the main tabs route.
-  * In case of any error during the OAuth process, the error is logged to the console.
+  * In case of any error during the OAuth process, a snackbar appears.
   *
   * @returns {Promise<void>} A promise that resolves when the sign-in process is complete.
   */
@@ -83,7 +82,7 @@ export default function Login() {
         setPressedLogin(true);
       }
     } catch (error) {
-      console.log("OAuth error:", error);
+      setSnackbarVisible(true)
     }
   };
 
@@ -131,6 +130,21 @@ export default function Login() {
           By continuing, you agree to our Terms and Privacy Policy
         </Text>
       </View>
+
+      {/*SNACK BAR*/}
+      <Snackbar
+        visible={snackbarVisible}
+        onDismiss={() => setSnackbarVisible(false)}
+        duration={3000}
+        action={{
+          label: 'Close',
+          onPress: () => setSnackbarVisible(false),
+          textColor: COLORS.lighter
+        }}
+        style={{ backgroundColor: COLORS.secondary }}
+      >
+        Error during user creation.
+      </Snackbar>
     </View>
   );
 };
