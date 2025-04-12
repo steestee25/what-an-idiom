@@ -126,6 +126,8 @@ describe('IdiomDetail', () => {
             // Assert that the mocked goBack function is called after pressing the back button.
             expect(mockGoBack).toHaveBeenCalled();
         });
+
+        
     });
 
 });

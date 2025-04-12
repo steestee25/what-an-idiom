@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, fireEvent, waitFor } from '@testing-library/react-native';
+import { act, render, fireEvent, waitFor } from '@testing-library/react-native';
 import { useSSO, useAuth } from '@clerk/clerk-expo';
 import { useRouter } from 'expo-router';
 import { useFonts } from 'expo-font';
@@ -53,22 +53,22 @@ describe('Login Component', () => {
     (useFonts as jest.Mock).mockReturnValue([false]);
 
     const { getByTestId } = renderWithProviders(<Login />);
-    
+
     expect(getByTestId('app-loading')).toBeTruthy();
   });
 
   it('renders correctly when fonts are loaded', () => {
     const { getByText } = renderWithProviders(<Login />);
-    
+
     // Check brand section
     expect(getByText('What An Idiom!')).toBeTruthy();
-    
+
     // Check Google button
     expect(getByText('Continue with Google')).toBeTruthy();
-    
+
     // Check terms text
     expect(getByText('By continuing, you agree to our Terms and Privacy Policy')).toBeTruthy();
-    
+
   });
 
   it('handles Google sign-in successfully', async () => {
@@ -79,9 +79,11 @@ describe('Login Component', () => {
 
     const { getByText } = renderWithProviders(<Login />);
     const googleButton = getByText('Continue with Google');
-    
-    fireEvent.press(googleButton);
-    
+
+    await act(async () => {
+      fireEvent.press(googleButton);
+    });
+
     await waitFor(() => {
       expect(mockStartSSOFlow).toHaveBeenCalledWith({ strategy: 'oauth_google' });
       expect(mockSetActive).toHaveBeenCalledWith({ session: 'test-session-id' });
@@ -105,9 +107,11 @@ describe('Login Component', () => {
 
     const { getByText } = renderWithProviders(<Login />);
     const googleButton = getByText('Continue with Google');
-    
-    fireEvent.press(googleButton);
-    
+
+    await act(async () => {
+      fireEvent.press(googleButton);
+    });
+
     await waitFor(() => {
       expect(mockGetToken).toHaveBeenCalled();
       expect(global.fetch).toHaveBeenCalledWith(
@@ -140,20 +144,24 @@ describe('Login Component', () => {
 
     const { getByText, rerender } = renderWithProviders(<Login />);
     const googleButton = getByText('Continue with Google');
-    
+
     // First press
-    fireEvent.press(googleButton);
-    
+    await act(async () => {
+      fireEvent.press(googleButton);
+    });
+
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalledTimes(1);
     });
 
     // Rerender with callMade set to true
     renderWithProviders(<Login />);
-    
+
     // Second press - should not trigger another API call
-    fireEvent.press(googleButton);
-    
+    await act(async () => {
+      fireEvent.press(googleButton);
+    });
+
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalledTimes(1); // Still only called once
     });
@@ -161,15 +169,17 @@ describe('Login Component', () => {
 
   it('shows snackbar when Google sign-in fails', async () => {
     mockStartSSOFlow.mockRejectedValue(new Error('OAuth error'));
-  
+
     const { getByText, queryByText } = renderWithProviders(<Login />);
     const googleButton = getByText('Continue with Google');
-  
-    fireEvent.press(googleButton);
-  
+
+    await act(async () => {
+      fireEvent.press(googleButton);
+    });
+    
     await waitFor(() => {
       expect(queryByText('Error during user creation.')).toBeTruthy();
     });
   });
-  
+
 });
