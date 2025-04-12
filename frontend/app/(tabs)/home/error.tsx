@@ -3,12 +3,11 @@ import { View, Image } from 'react-native';
 import { Text } from 'react-native-paper';
 import { styles } from '../../../styles/idiomDetailError.styles';
 
-// Define the type for the props
 interface ErrorProps {
-    idiom: string;  
+    idiom: string;
 }
 
-const Error: React.FC<ErrorProps> = ({ idiom }) => {
+export default function Error({ idiom }: ErrorProps) {
     return (
         <View style={styles.container}>
             <View style={styles.illustrationContainer}>
@@ -20,11 +19,8 @@ const Error: React.FC<ErrorProps> = ({ idiom }) => {
             </View>
 
             <Text variant="headlineSmall" style={styles.errorText}>
-                This idiom <Text style={styles.highlightedIdiom}>{idiom}</Text>is either not recognized or is offensive.
+                This idiom <Text style={styles.highlightedIdiom}>{idiom}</Text> is either not recognized or is offensive.
             </Text>
-
         </View>
     );
-};
-
-export default Error;
+}
