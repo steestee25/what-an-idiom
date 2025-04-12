@@ -1,8 +1,6 @@
 /**
  * This is the main entry point of the application.
  * @module
- * 
- * 
  */
 
 import { Redirect } from 'expo-router'

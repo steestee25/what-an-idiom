@@ -4,8 +4,8 @@ import Feather from '@expo/vector-icons/Feather';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import Home from './home/home';
 import IdiomDetail from './home/idiomDetail';
-import VocabularyRoute from './vocabulary'; // Importing VocabularyRoute from vocabulary.tsx
-import DiscoverRoute from './index'; // Importing DiscoverRoute from index.tsx
+import VocabularyRoute from './vocabulary/vocabulary'; 
+import DiscoverRoute from './discover/discover'; 
 
 import theme from '../../constants/theme'; 
 
