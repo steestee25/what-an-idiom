@@ -96,7 +96,7 @@ export default function Login() {
 
   return (
     <View style={styles.container}>
-      {/*BRAND SECTION*/}
+      {/*Brand section*/}
       <View style={styles.brandSection}>
         <View style={styles.logoContainer}>
           <FontAwesome name="language" size={32} color={COLORS.primary} />
@@ -104,7 +104,7 @@ export default function Login() {
         <Text style={styles.appName}>What An Idiom!</Text>
       </View>
 
-      {/*ILLUSTRATION*/}
+      {/*Illustration section*/}
       <View style={styles.illustrationContainer}>
         <Image
           source={require('../../assets/images/auth/auth-new.png')}
@@ -113,7 +113,7 @@ export default function Login() {
         />
       </View>
 
-      {/*LOGIN SECTION*/}
+      {/*Login section*/}
       <View style={styles.loginSection}>
         <TouchableOpacity
           style={styles.googleButton}
@@ -131,15 +131,15 @@ export default function Login() {
         </Text>
       </View>
 
-      {/*SNACK BAR*/}
+      {/*Snackbar to show error message*/}
       <Snackbar
         visible={snackbarVisible}
         onDismiss={() => setSnackbarVisible(false)}
-        duration={3000}
+        duration={5000}
         action={{
           label: 'Close',
           onPress: () => setSnackbarVisible(false),
-          textColor: COLORS.lighter
+          textColor: COLORS.error
         }}
         style={{ backgroundColor: COLORS.secondary }}
       >

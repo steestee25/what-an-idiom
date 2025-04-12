@@ -13,10 +13,13 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import AntDesign from '@expo/vector-icons/AntDesign';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useAuth } from '@clerk/clerk-expo';
+import { Snackbar } from 'react-native-paper';
+
 import ErrorView from './error';
 
-import { fetchTranslation } from '../../../api/translation';
 import { Translation } from '@/types';
+
+import { fetchTranslation } from '../../../api/translation';
 
 /**
  * @function IdiomDetail
@@ -41,6 +44,7 @@ export default function IdiomDetail() {
   const [isVerifiedIdiom, setIsVerifiedIdiom] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(true);
   const { isLoaded, isSignedIn, getToken } = useAuth();
+  const [snackbarVisible, setSnackbarVisible] = useState(false);
 
   /**
    * @description
@@ -52,10 +56,8 @@ export default function IdiomDetail() {
       try {
         if (isLoaded && isSignedIn) {
           const token = await getToken();
-          console.log("Token: " + token);
 
           const jsonData = await fetchTranslation(idiom, token);
-          console.log("Response JSON:", jsonData);
 
           if (jsonData.isIdiom && !jsonData.isOffensive) {
             setTranslations(jsonData.translations);
@@ -67,8 +69,7 @@ export default function IdiomDetail() {
           setIsVerifiedIdiom(jsonData.isIdiomVerified);
         }
       } catch (error: any) {
-        console.error("Error fetching data:", error.message);
-        console.error("Stack trace:", error.stack);
+        setSnackbarVisible(true)
       } finally {
         setLoading(false);
       }
@@ -91,7 +92,7 @@ export default function IdiomDetail() {
     navigation.goBack();
   };
 
-  // Render the verified chip if the idiom is verified
+  {/*Render the verified chip if the idiom is verified*/ }
   const renderVerifiedChip = () => {
     if (isVerifiedIdiom) {
       return (
@@ -105,6 +106,7 @@ export default function IdiomDetail() {
 
   return (
     <>
+      {/* AppBar header component */}
       <Appbar.Header style={{ backgroundColor: COLORS.lighter }}>
         <Appbar.Action
           testID="back-button"
@@ -125,7 +127,6 @@ export default function IdiomDetail() {
                   color={COLORS.secondary}
                 />
               )}
-              onPress={() => console.log('History pressed')}
             />
             <Appbar.Action
               icon={({ size, color }) => (
@@ -136,7 +137,6 @@ export default function IdiomDetail() {
                   style={{ top: -1 }}
                 />
               )}
-              onPress={() => console.log('Star pressed')}
             />
             <Appbar.Action
               icon={({ size, color }) => (
@@ -146,12 +146,12 @@ export default function IdiomDetail() {
                   color={COLORS.secondary}
                 />
               )}
-              onPress={() => console.log('Save to collection pressed')}
             />
           </>
         )}
       </Appbar.Header>
 
+      {/* Main content section */}
       <ScrollView style={{ flex: 1, backgroundColor: COLORS.lighter }}>
         <View style={{ padding: 20, gap: 20 }}>
           {!isValidIdiom ? (
@@ -242,6 +242,20 @@ export default function IdiomDetail() {
             </View>
           )}
         </View>
+        {/*Snackbar to show error message*/}
+        <Snackbar
+          visible={snackbarVisible}
+          onDismiss={() => setSnackbarVisible(false)}
+          duration={5000}
+          action={{
+            label: 'Close',
+            onPress: () => setSnackbarVisible(false),
+            textColor: COLORS.error,
+          }}
+          style={{ backgroundColor: COLORS.secondary }}
+        >
+          <Text style={{ color: COLORS.lighter }}>Error during the translation!{'\n'}Please try later</Text>
+        </Snackbar>
       </ScrollView>
     </>
   );
