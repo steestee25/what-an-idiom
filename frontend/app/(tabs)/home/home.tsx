@@ -44,7 +44,7 @@ export default function Home() {
     const [isWriting, setIsWriting] = useState(false);
     const [inputValue, setInputValue] = useState("");
     const [snackbarVisible, setSnackbarVisible] = useState(false);
-    const navigation =  useNavigation<NavigationProp>();
+    const navigation = useNavigation<NavigationProp>();
 
     const handleTextPress = () => {
         setIsEditing(true);
@@ -76,17 +76,20 @@ export default function Home() {
 
     };
 
-
     const backIcon = useMemo(() => (
-        <Appbar.Action  testID="back-button" icon={({ size, color }) => (
+        <Appbar.Action testID="back-button" icon={() => (
             <AntDesign name="arrowleft" size={24} color={COLORS.secondary} />
         )} onPress={handleBackPress} />
     ), []);
 
     const history = useMemo(() => (
-        <Appbar.Action icon={({ size, color }) => (
-            <MaterialCommunityIcons name="restore" size={25} color={COLORS.secondary} />
-        )} onPress={() => console.log('History pressed')} />
+        <Appbar.Action icon={() => (
+            <MaterialCommunityIcons
+                name="restore"
+                size={25}
+                color={COLORS.secondary}
+            />
+        )} />
     ), []);
 
     return (
@@ -96,9 +99,9 @@ export default function Home() {
                 {isEditing ? (
                     backIcon
                 ) : (
-                    <Appbar.Action icon={({ size, color }) => (
+                    <Appbar.Action icon={() => (
                         <FontAwesome6 name="lightbulb" size={28} color={COLORS.lightBulb} style={{ top: -5 }} />
-                    )} onPress={() => console.log('Light bulb pressed')} />
+                    )} />
                 )}
 
                 {!isEditing ? (
@@ -113,7 +116,7 @@ export default function Home() {
                 {isEditing ? (
                     history
                 ) : (
-                    <TouchableOpacity onPress={() => console.log('Profile pressed')} style={{ marginRight: 10 }}>
+                    <TouchableOpacity style={{ marginRight: 10 }}>
                         <View style={styles.profile}>
                             <Text style={styles.profileText}>SM</Text>
                         </View>
@@ -140,7 +143,7 @@ export default function Home() {
 
                             <View style={styles.searchButton}>
                                 <Button mode="contained" buttonColor={COLORS.primary}
-                                    labelStyle={{ fontFamily: 'ABeeZee-Medium'}} onPress={handleSubmit}>
+                                    labelStyle={{ fontFamily: 'ABeeZee-Medium' }} onPress={handleSubmit}>
                                     Search
                                 </Button>
                             </View>
