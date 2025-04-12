@@ -8,7 +8,6 @@ import { View, Text, Image, TouchableOpacity } from 'react-native'
 import { styles } from '../../styles/auth.styles'
 import { COLORS } from '../../constants/theme'
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router'
 import { useSSO } from '@clerk/clerk-expo';
 
 import AppLoading from 'expo-app-loading';
@@ -34,7 +33,6 @@ import React, { useEffect, useState } from 'react';
 export default function login() {
 
   const { startSSOFlow } = useSSO();
-  const router = useRouter();
   const { isLoaded, isSignedIn, getToken } = useAuth();
   const [pressedLogin, setPressedLogin] = useState(false);
   const [callMade, setCallMade] = useState(false);
