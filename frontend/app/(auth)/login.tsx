@@ -4,20 +4,19 @@
  * The component includes a Google sign-in button, displays the app brand, and shows an illustration.
  * It leverages Clerk's SSO for authentication and integrates with Expo for font loading and app loading.
  */
+import React, { useEffect, useState } from 'react';
 import { View, Text, Image, TouchableOpacity } from 'react-native'
-import { styles } from '../../styles/auth.styles'
+import { styles } from '../../styles/login/auth.styles'
 import { COLORS } from '../../constants/theme'
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router'
 import { useSSO } from '@clerk/clerk-expo';
-
 import AppLoading from 'expo-app-loading';
 import { useFonts } from 'expo-font';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
-
 import { useAuth } from '@clerk/clerk-expo';
-import React, { useEffect, useState } from 'react';
+import { Snackbar } from 'react-native-paper';
 
+import { createUser } from '../../api/user';
 
 /**
  * @function login
@@ -31,13 +30,13 @@ import React, { useEffect, useState } from 'react';
  *
  * @returns {JSX.Element} A React element representing the login screen.
  */
-export default function login() {
+export default function Login() {
 
   const { startSSOFlow } = useSSO();
-  const router = useRouter();
   const { isLoaded, isSignedIn, getToken } = useAuth();
   const [pressedLogin, setPressedLogin] = useState(false);
   const [callMade, setCallMade] = useState(false);
+  const [snackbarVisible, setSnackbarVisible] = useState(false);
 
   const [fontsLoaded] = useFonts({
     'LeckerliOne-Medium': require('../../assets/fonts/LeckerliOne-Regular.ttf'),
@@ -45,27 +44,21 @@ export default function login() {
     'ABeeZee-Italic': require('../../assets/fonts/ABeeZee-Italic.ttf'),
   });
 
-  useEffect(() => {
-    const createUser = async () => {
-      try {
-        if (isSignedIn && isLoaded && pressedLogin && !callMade) {
-          const clerkToken = await getToken();
 
-          await fetch("https://what-an-idiom.vercel.app/user/createUser", {
-            method: "POST",
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${clerkToken}`
-            }
-          });
+  useEffect(() => {
+    const handleUserCreation = async () => {
+      if (isSignedIn && isLoaded && pressedLogin && !callMade) {
+        try {
+          const token = await getToken();
+          await createUser(token);
           setCallMade(true);
+        } catch (error) {
+          setSnackbarVisible(true);
         }
-      } catch (error) {
-        console.log("Error:", error);
       }
     };
 
-    createUser();
+    handleUserCreation();
   }, [isLoaded, isSignedIn, pressedLogin]);
 
   /**
@@ -76,7 +69,7 @@ export default function login() {
   * @description
   * This asynchronous function initiates the SSO flow for Google authentication.
   * Upon successful authentication, it activates the session and redirects the user to the main tabs route.
-  * In case of any error during the OAuth process, the error is logged to the console.
+  * In case of any error during the OAuth process, a snackbar appears.
   *
   * @returns {Promise<void>} A promise that resolves when the sign-in process is complete.
   */
@@ -89,7 +82,7 @@ export default function login() {
         setPressedLogin(true);
       }
     } catch (error) {
-      console.log("OAuth error:", error);
+      setSnackbarVisible(true)
     }
   };
 
@@ -103,7 +96,7 @@ export default function login() {
 
   return (
     <View style={styles.container}>
-      {/*BRAND SECTION*/}
+      {/*Brand section*/}
       <View style={styles.brandSection}>
         <View style={styles.logoContainer}>
           <FontAwesome name="language" size={32} color={COLORS.primary} />
@@ -111,7 +104,7 @@ export default function login() {
         <Text style={styles.appName}>What An Idiom!</Text>
       </View>
 
-      {/*ILLUSTRATION*/}
+      {/*Illustration section*/}
       <View style={styles.illustrationContainer}>
         <Image
           source={require('../../assets/images/auth/auth-new.png')}
@@ -120,7 +113,7 @@ export default function login() {
         />
       </View>
 
-      {/*LOGIN SECTION*/}
+      {/*Login section*/}
       <View style={styles.loginSection}>
         <TouchableOpacity
           style={styles.googleButton}
@@ -137,6 +130,21 @@ export default function login() {
           By continuing, you agree to our Terms and Privacy Policy
         </Text>
       </View>
+
+      {/*Snackbar to show error message*/}
+      <Snackbar
+        visible={snackbarVisible}
+        onDismiss={() => setSnackbarVisible(false)}
+        duration={5000}
+        action={{
+          label: 'Close',
+          onPress: () => setSnackbarVisible(false),
+          textColor: COLORS.error
+        }}
+        style={{ backgroundColor: COLORS.secondary }}
+      >
+        Error during user creation.
+      </Snackbar>
     </View>
   );
 };

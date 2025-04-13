@@ -1,7 +1,7 @@
 import { View, Text } from 'react-native'
 import React from 'react'
 
-export default function vocabulary() {
+export default function Vocabulary() {
   return (
     <View>
       <Text>vocabulary</Text>
