@@ -9,7 +9,7 @@
 export async function fetchTranslation(idiom: string, token: string | null) {
   try {
     const encodedIdiom = encodeURIComponent(idiom);
-    const response = await fetch(`https://what-an-idiom.vercel.app/translation/protected/${encodedIdiom}`, {
+    const response = await fetch(`https://what-an-idiom-local.vercel.app/translation/protected/${encodedIdiom}`, {
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`
