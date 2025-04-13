@@ -19,7 +19,7 @@ import ErrorView from './error';
 
 import { Translation } from '@/types';
 
-import { fetchTranslation } from '../../../api/translation';
+import { fetchTranslation } from '../../../api/home/translation';
 
 /**
  * @function IdiomDetail

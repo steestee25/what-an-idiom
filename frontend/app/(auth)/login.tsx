@@ -16,7 +16,7 @@ import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { useAuth } from '@clerk/clerk-expo';
 import { Snackbar } from 'react-native-paper';
 
-import { createUser } from '../../api/user';
+import { createUser } from '../../api/login/user';
 
 /**
  * @function login
