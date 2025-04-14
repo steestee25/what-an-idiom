@@ -4,7 +4,7 @@ import { render, waitFor, fireEvent } from '@testing-library/react-native';
 import IdiomDetail from '../app/(tabs)/home/idiomDetail';
 import { useAuth } from '@clerk/clerk-expo';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { fetchTranslation } from '../api/translation';
+import { fetchTranslation } from '../api/home/translation';
 import { Provider as PaperProvider } from 'react-native-paper';
 
 const renderWithProviders = (ui: React.ReactElement) => {
@@ -14,7 +14,7 @@ const renderWithProviders = (ui: React.ReactElement) => {
 // Mock all the external dependencies
 jest.mock('@clerk/clerk-expo');
 jest.mock('@react-navigation/native');
-jest.mock('../api/translation');
+jest.mock('../api/home/translation');
 jest.mock('expo-font', () => ({
     ...jest.requireActual('expo-font'),
     isLoaded: jest.fn().mockReturnValue(true),

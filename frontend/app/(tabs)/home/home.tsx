@@ -159,15 +159,15 @@ export default function Home() {
             {/*Displaying languages buttons */}
             {!isEditing && !isWriting && (
                 <View style={styles.languageContainer}>
-                    <View style={styles.langaugeButton}>
-                        <Text variant='bodyLarge' style={styles.langaugeButtonText}>
+                    <View style={styles.languageButton}>
+                        <Text variant='bodyLarge' style={styles.languageButtonText}>
                             English
                         </Text>
                     </View>
 
                     <FontAwesome6 name="arrow-right" size={24} color={COLORS.secondary} style={{ marginHorizontal: 35 }} />
-                    <View style={styles.langaugeButton}>
-                        <Text variant='bodyLarge' style={styles.langaugeButtonText}>Italian</Text>
+                    <View style={styles.languageButton}>
+                        <Text variant='bodyLarge' style={styles.languageButtonText}>Italian</Text>
                     </View>
                 </View>
             )}

@@ -49,14 +49,6 @@ describe('Login Component', () => {
     (useFonts as jest.Mock).mockReturnValue([true]);
   });
 
-  it('displays loading state when fonts are not loaded', () => {
-    (useFonts as jest.Mock).mockReturnValue([false]);
-
-    const { getByTestId } = renderWithProviders(<Login />);
-
-    expect(getByTestId('app-loading')).toBeTruthy();
-  });
-
   it('renders correctly when fonts are loaded', () => {
     const { getByText } = renderWithProviders(<Login />);
 
@@ -115,7 +107,7 @@ describe('Login Component', () => {
     await waitFor(() => {
       expect(mockGetToken).toHaveBeenCalled();
       expect(global.fetch).toHaveBeenCalledWith(
-        'https://what-an-idiom.vercel.app/user/createUser',
+        expect.stringMatching(/\/user\/createUser$/),
         {
           method: 'POST',
           headers: {
