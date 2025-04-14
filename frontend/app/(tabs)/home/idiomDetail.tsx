@@ -39,6 +39,7 @@ export default function IdiomDetail() {
   const route = useRoute();
   const { idiom } = route.params as { idiom: string };
 
+  const [normalizedIdiom, setNormalizedIdiom] = useState<string>("");
   const [translations, setTranslations] = useState<Translation[]>([]);
   const [isValidIdiom, setIsValidIdiom] = useState<boolean>(true);
   const [isVerifiedIdiom, setIsVerifiedIdiom] = useState<boolean>(true);
@@ -60,6 +61,7 @@ export default function IdiomDetail() {
           const jsonData = await fetchTranslation(idiom, token);
 
           if (jsonData.isIdiom && !jsonData.isOffensive) {
+            setNormalizedIdiom(jsonData.idiom);
             setTranslations(jsonData.translations);
             setIsValidIdiom(true);
           } else {
@@ -169,7 +171,7 @@ export default function IdiomDetail() {
 
               <View style={{ paddingTop: 10 }}>
                 <Text variant="headlineMedium" style={styles.idiomText}>
-                  {idiom}
+                  {normalizedIdiom}
                 </Text>
               </View>
               <View style={styles.onSubmitSeparationBar} />
