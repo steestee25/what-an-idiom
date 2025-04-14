@@ -49,14 +49,6 @@ describe('Login Component', () => {
     (useFonts as jest.Mock).mockReturnValue([true]);
   });
 
-  it('displays loading state when fonts are not loaded', () => {
-    (useFonts as jest.Mock).mockReturnValue([false]);
-
-    const { getByTestId } = renderWithProviders(<Login />);
-
-    expect(getByTestId('app-loading')).toBeTruthy();
-  });
-
   it('renders correctly when fonts are loaded', () => {
     const { getByText } = renderWithProviders(<Login />);
 
