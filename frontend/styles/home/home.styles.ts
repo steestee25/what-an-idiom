@@ -47,7 +47,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 50
   },
-  langaugeButton: {
+  languageButton: {
     flex: 0.3,
     height: 50,
     backgroundColor: COLORS.cards,
@@ -55,7 +55,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center'
   },
-  langaugeButtonText: {
+  languageButtonText: {
     fontFamily: 'ABeeZee-Medium',
     color: COLORS.secondary,
     textAlign: 'center',
