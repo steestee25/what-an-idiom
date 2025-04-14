@@ -7,7 +7,8 @@
  */
 export async function createUser(token: string | null) {
     try {
-      const response = await fetch("https://what-an-idiom.vercel.app/user/createUser", {
+      const serverUrl = process.env.EXPO_PUBLIC_REACT_APP_API_URL;
+      const response = await fetch(`${serverUrl}/user/createUser`, {
         method: "POST",
         headers: {
           'Content-Type': 'application/json',
