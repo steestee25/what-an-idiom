@@ -10,8 +10,6 @@ import { styles } from '../../styles/login/auth.styles'
 import { COLORS } from '../../constants/theme'
 import { Ionicons } from '@expo/vector-icons';
 import { useSSO } from '@clerk/clerk-expo';
-import AppLoading from 'expo-app-loading';
-import { useFonts } from 'expo-font';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { useAuth } from '@clerk/clerk-expo';
 import { Snackbar } from 'react-native-paper';
@@ -37,13 +35,6 @@ export default function Login() {
   const [pressedLogin, setPressedLogin] = useState(false);
   const [callMade, setCallMade] = useState(false);
   const [snackbarVisible, setSnackbarVisible] = useState(false);
-
-  const [fontsLoaded] = useFonts({
-    'LeckerliOne-Medium': require('../../assets/fonts/LeckerliOne-Regular.ttf'),
-    'ABeeZee-Medium': require('../../assets/fonts/ABeeZee-Regular.ttf'),
-    'ABeeZee-Italic': require('../../assets/fonts/ABeeZee-Italic.ttf'),
-  });
-
 
   useEffect(() => {
     const handleUserCreation = async () => {
@@ -85,14 +76,6 @@ export default function Login() {
       setSnackbarVisible(true)
     }
   };
-
-  if (!fontsLoaded) {
-    return (
-      <View testID="app-loading">
-        <AppLoading />
-      </View>
-    )
-  }
 
   return (
     <View style={styles.container}>

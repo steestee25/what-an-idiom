@@ -1,4 +1,4 @@
-import { Stack } from "expo-router";
+import { useFonts } from 'expo-font';
 import { ClerkProvider, ClerkLoaded } from '@clerk/clerk-expo'
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { tokenCache } from '@/cache'
@@ -13,15 +13,23 @@ if (!publishableKey) {
 }
 
 export default function RootLayout() {
-  return (
-    <ClerkProvider tokenCache={tokenCache} publishableKey={publishableKey}>
-      <ClerkLoaded>
-        <SafeAreaProvider>
-          <SafeAreaView style={{flex: 1, backgroundColor: "black"}}>
-            <InitialLayout />
-          </SafeAreaView>
-        </SafeAreaProvider>
-      </ClerkLoaded>
-    </ClerkProvider>
-  );
+  const [fontsLoaded] = useFonts({
+    'LeckerliOne-Medium': require('../assets/fonts/LeckerliOne-Regular.ttf'),
+    'ABeeZee-Medium': require('../assets/fonts/ABeeZee-Regular.ttf'),
+    'ABeeZee-Italic': require('../assets/fonts/ABeeZee-Italic.ttf'),
+  });
+
+  if (fontsLoaded) {
+    return (
+      <ClerkProvider tokenCache={tokenCache} publishableKey={publishableKey}>
+        <ClerkLoaded>
+          <SafeAreaProvider>
+            <SafeAreaView style={{flex: 1, backgroundColor: "black"}}>
+              <InitialLayout />
+            </SafeAreaView>
+          </SafeAreaProvider>
+        </ClerkLoaded>
+      </ClerkProvider>
+    );
+  }
 };
