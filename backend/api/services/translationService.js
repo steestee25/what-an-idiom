@@ -18,58 +18,40 @@ export const translate = async (idiom) => {
   const session = driver.session();
   try {
     const cypherQuery = `
-      MATCH (u:User {admin: true})-[:HAS_VOCABULARY]->(v:Vocabulary)-[:CONTAINS_IDIOM]->(i:Idiom)
-      WHERE toLower(i.expression) CONTAINS toLower($idiom)
-      OPTIONAL MATCH (i)-[:APPEARS_IN]->(c:Context)
-      WITH i, collect(c.phrase) AS originalPhrases
-      OPTIONAL MATCH (i)-[:TRANSLATES_INTO]-(t:Idiom)
-      OPTIONAL MATCH (t)-[:APPEARS_IN]->(tc:Context)
-      WITH i, originalPhrases, t, collect(tc.phrase) AS tPhrases
-      RETURN 
-        { 
-          language: i.language, 
-          expression: i.expression, 
-          contextPhrases: originalPhrases 
-        } AS original,
-        collect(
-          { 
-            language: t.language, 
-            expression: t.expression, 
-            contextPhrases: tPhrases 
-          }
-        ) AS translations
+      MATCH (u:User {admin: true})-[:HAS_VOCABULARY]->(v:Vocabulary)-[:CONTAINS_IDIOM]->(idiom:Idiom)
+      WHERE toLower(idiom.expression) CONTAINS toLower($idiom)
+      MATCH (idiom)-[:TRANSLATES_INTO]->(translation:Idiom)
+      MATCH (idiom)-[:APPEARS_IN]->(sourceContext:Context)
+      MATCH (translation)-[:APPEARS_IN]->(targetContext:Context)
+      MATCH (sourceContext)-[:ASSOCIATED_WITH]->(targetContext)
+      WITH idiom.expression AS idiom,
+        idiom.language AS sourceLanguage,
+        translation.language AS targetLanguage,
+        translation.expression AS translation,
+        sourceContext.phrase AS examplePhraseSourceLanguage,
+        targetContext.phrase AS examplePhraseTargetLanguage
+      WITH sourceLanguage, idiom, targetLanguage,
+        COLLECT({
+          translation: translation,
+          examplePhraseSourceLanguage: examplePhraseSourceLanguage,
+          examplePhraseTargetLanguage: examplePhraseTargetLanguage
+        }) AS translations
+      RETURN {
+        isIdiom: true,
+        isOffensive: false,
+        isIdiomVerified: true,
+        idiom: idiom,
+        sourceLanguage: sourceLanguage,
+        targetLanguage: targetLanguage,
+        translations: translations
+      } AS result
     `;
     const result = await session.run(cypherQuery, { idiom: trimmedIdiom });
 
     if (result.records.length > 0) {
       const record = result.records[0];
-      const original = record.get("original");
-      const translationsRaw = record.get("translations");
-
-      const targetLang = translationsRaw.find(t => t.language !== original.language)?.language || "";
-
-      // Format the translations to match schema
-      const translations = translationsRaw
-        .filter(t => t.language === targetLang)
-        .map(t => {
-          const exampleSource = original.contextPhrases?.[0] || `Example with ${trimmedIdiom}`;
-          const exampleTarget = t.contextPhrases?.[0] || `Esempio con ${t.expression}`;
-          return {
-            translation: t.expression,
-            examplePhraseSourceLanguage: exampleSource.replace(new RegExp(trimmedIdiom, 'i'), `${trimmedIdiom}`.charAt(0).toLowerCase() + `${trimmedIdiom}`.slice(1)),
-            examplePhraseTargetLanguage: exampleTarget.replace(new RegExp(t.expression, 'i'), `${t.expression}`.charAt(0).toLowerCase() + `${t.expression}`.slice(1))
-          };
-        });
-
-      return {
-        idiom: trimmedIdiom,
-        isIdiom: true,
-        isOffensive: false,
-        isIdiomVerified: true,
-        sourceLanguage: original.language,
-        targetLanguage: targetLang,
-        translations: translations
-      };
+      const object = record.get('result');
+      return object;
     }
   } catch (error) {
     throw new Error(`Neo4j query error: ${error.message}`);
