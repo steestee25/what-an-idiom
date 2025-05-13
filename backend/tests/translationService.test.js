@@ -66,4 +66,19 @@ describe('translateService', () => {
     expect(result).toEqual([{ translation: 'In bocca al lupo' }]);
     expect(mockSession.close).toHaveBeenCalled();
   });
+
+  it('throws error on Neo4j query failure', async () => {
+    mockSession.run.mockRejectedValue(new Error('DB fail'));
+
+    await expect(translate('test')).rejects.toThrow('Neo4j query error: DB fail');
+    expect(mockSession.close).toHaveBeenCalled();
+  });
+
+  it('throws error on Gemini API failure', async () => {
+    mockSession.run.mockResolvedValue({ records: [] });
+    mockModel.generateContent.mockRejectedValue(new Error('AI fail'));
+
+    await expect(translate('test')).rejects.toThrow('Error calling Gemini API: AI fail');
+    expect(mockSession.close).toHaveBeenCalled();
+  });
 });
