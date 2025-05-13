@@ -1,0 +1,49 @@
+default:
+  image: node:16
+
+stages:
+  - test
+  - docs
+  - pages
+
+frontend_test:
+  stage: test
+  script:
+    - cd frontend
+    - npm install
+    - npm run test
+
+generate_frontend_docs:
+  stage: docs
+  script:
+    - cd frontend
+    - npm install
+    - npm run docs
+  artifacts:
+    paths:
+      - docs/frontend
+
+generate_spikes_docs:
+  stage: docs
+  script:
+    - cd docs
+    - npm install
+    - node convertMdToHtml.js
+  artifacts:
+    paths:
+      - docs/spikes
+
+pages:
+  stage: pages
+  dependencies:
+    - generate_frontend_docs
+    - generate_spikes_docs
+  script:
+    - mkdir -p public/frontend public/spikes public/spikes/assets
+    - cp -R docs/frontend/* public/frontend
+    - cp -R docs/spikes/*.html public/spikes
+    - cp -R docs/spikes/assets/* public/spikes/assets
+    - cp docs/index.html public
+  artifacts:
+    paths:
+      - public
