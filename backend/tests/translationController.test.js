@@ -37,4 +37,15 @@ describe('Translation Controller', () => {
     expect(mockRes.json).toHaveBeenCalledWith(fakeTranslations);
     expect(mockRes.status).not.toHaveBeenCalled();
   });
+
+  it('should respond with 500 on service error', async () => {
+    mockReq.params.idiom = 'good_luck';
+    translationService.translate.mockRejectedValue(new Error('Service failure'));
+
+    await translateIdiom(mockReq, mockRes);
+
+    expect(translationService.translate).toHaveBeenCalledWith('good_luck');
+    expect(mockRes.status).toHaveBeenCalledWith(500);
+    expect(mockRes.json).toHaveBeenCalledWith({ error: 'Service failure' });
+  });
 });
