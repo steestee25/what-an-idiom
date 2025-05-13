@@ -13,8 +13,8 @@ const swaggerDefinition = {
 const options = {
   swaggerDefinition,
   apis: [
-    path.join(__dirname, '..', 'app.js'),
-    path.join(__dirname, '..', 'routes/*.js')
+    path.join(__dirname, '..', 'api/app.js'),
+    path.join(__dirname, '..', 'api/routes/*.js')
   ]
 };
 

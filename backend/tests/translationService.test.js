@@ -1,0 +1,84 @@
+const { translate } = require('../services/translationService');
+const neo4j = require('neo4j-driver');
+const { GoogleGenerativeAI } = require('@google/generative-ai');
+const { translationSchema } = require('../schemas/idiom');
+
+jest.mock('neo4j-driver');
+jest.mock('@google/generative-ai');
+
+describe('translateService', () => {
+  let mockSession;
+  let mockDriver;
+  let mockModel;
+  let mockAIClient;
+
+  beforeAll(() => {
+    mockSession = { run: jest.fn(), close: jest.fn() };
+    mockDriver = { session: jest.fn(() => mockSession) };
+    neo4j.driver.mockReturnValue(mockDriver);
+
+    mockModel = { generateContent: jest.fn() };
+    mockAIClient = { getGenerativeModel: jest.fn(() => mockModel) };
+    GoogleGenerativeAI.mockImplementation(() => mockAIClient);
+  });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    delete process.env.NEO4J_URI;
+    delete process.env.NEO4J_USERNAME;
+    delete process.env.NEO4J_PASSWORD;
+  });
+
+  it('returns Neo4j translation when available', async () => {
+    const fakeResult = {
+      isIdiom: true,
+      isOffensive: false,
+      isIdiomVerified: true,
+      idiom: 'break a leg',
+      sourceLanguage: 'en',
+      targetLanguage: 'it',
+      translations: [],
+    };
+
+    mockSession.run.mockResolvedValue({ records: [{ get: () => fakeResult }] });
+
+    const result = await translate('break a leg');
+
+    expect(mockSession.run).toHaveBeenCalled();
+    expect(result).toEqual(fakeResult);
+    expect(mockSession.close).toHaveBeenCalled();
+    expect(mockAIClient.getGenerativeModel).not.toHaveBeenCalled();
+  });
+
+  it('falls back to Gemini API when no Neo4j records', async () => {
+    mockSession.run.mockResolvedValue({ records: [] });
+    const aiResponse = { response: { text: () => JSON.stringify([{ translation: 'In bocca al lupo' }]) } };
+    mockModel.generateContent.mockResolvedValue(aiResponse);
+
+    const result = await translate('good luck');
+
+    expect(mockSession.run).toHaveBeenCalled();
+    expect(mockAIClient.getGenerativeModel).toHaveBeenCalledWith({
+      model: 'gemini-2.0-flash',
+      generationConfig: expect.objectContaining({ responseSchema: translationSchema }),
+    });
+    expect(mockModel.generateContent).toHaveBeenCalled();
+    expect(result).toEqual([{ translation: 'In bocca al lupo' }]);
+    expect(mockSession.close).toHaveBeenCalled();
+  });
+
+  it('throws error on Neo4j query failure', async () => {
+    mockSession.run.mockRejectedValue(new Error('DB fail'));
+
+    await expect(translate('test')).rejects.toThrow('Neo4j query error: DB fail');
+    expect(mockSession.close).toHaveBeenCalled();
+  });
+
+  it('throws error on Gemini API failure', async () => {
+    mockSession.run.mockResolvedValue({ records: [] });
+    mockModel.generateContent.mockRejectedValue(new Error('AI fail'));
+
+    await expect(translate('test')).rejects.toThrow('Error calling Gemini API: AI fail');
+    expect(mockSession.close).toHaveBeenCalled();
+  });
+});

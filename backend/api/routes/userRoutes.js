@@ -1,6 +1,6 @@
 const express = require('express');
-import { ClerkExpressRequireAuth } from '@clerk/clerk-sdk-node'; 
-const userController = require('../controllers/userController');
+const { ClerkExpressRequireAuth } = require('@clerk/clerk-sdk-node');
+const userController = require('../../controllers/userController');
 
 const router = express.Router();
 
