@@ -10,7 +10,7 @@ export async function fetchTranslation(idiom: string, token: string | null) {
   try {
     const serverUrl = process.env.EXPO_PUBLIC_REACT_APP_API_URL;
     const encodedIdiom = encodeURIComponent(idiom);
-    const response = await fetch(`${serverUrl}/translation/protected/${encodedIdiom}`, {
+    const response = await fetch(`${serverUrl}/translation/${encodedIdiom}`, {
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`
