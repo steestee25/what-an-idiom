@@ -1,9 +1,10 @@
 const express = require('express');
 const path = require('path');
 const swaggerUI = require('swagger-ui-express');
-const swaggerSpec = require('./docs/swagger');
+const swaggerSpec = require('../docs/swagger');
 
 const app = express();
+app.use(express.json());
 
 const userRoutes = require('./routes/userRoutes');
 const translationRoutes = require('./routes/translationRoutes');

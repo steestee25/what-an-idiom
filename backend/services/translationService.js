@@ -1,6 +1,5 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
-const genAI = new GoogleGenerativeAI(process.env.API_KEY);
-const { geminiSchema } = require("../schemas/idiom");
+const { GoogleGenerativeAI } = require("@google/generative-ai");
+const { translationSchema, moreContextsSchema } = require("../schemas/idiom");
 
 const neo4j = require('neo4j-driver');
 
@@ -8,14 +7,29 @@ const URI = process.env.NEO4J_URI;
 const USER = process.env.NEO4J_USERNAME;
 const PASSWORD = process.env.NEO4J_PASSWORD;
 
-const driver = neo4j.driver(URI, neo4j.auth.basic(USER, PASSWORD));
+let driver;
+let aiClient;
 
-export const translate = async (idiom) => {
+function getDriver() {
+  if (!driver) {
+    driver = neo4j.driver(URI, neo4j.auth.basic(USER, PASSWORD));
+  }
+  return driver;
+}
+
+function getAIClient() {
+  if (!aiClient) {
+    aiClient = new GoogleGenerativeAI(process.env.API_KEY);
+  }
+  return aiClient;
+}
+
+const translate = async (idiom) => {
 
   const trimmedIdiom = idiom.trim();
 
   // First, try to query Neo4j for a verified translation in the admin vocabulary
-  const session = driver.session();
+  const session = getDriver().session();
   try {
     const cypherQuery = `
       MATCH (u:User {admin: true})-[:HAS_VOCABULARY]->(v:Vocabulary)-[:CONTAINS_IDIOM]->(idiom:Idiom)
@@ -60,11 +74,11 @@ export const translate = async (idiom) => {
   }
 
   // Fallback: if no verified translation is found, call the Gemini API
-  const model = genAI.getGenerativeModel({
+  const model = getAIClient().getGenerativeModel({
     model: "gemini-2.0-flash",
     generationConfig: {
       responseMimeType: "application/json",
-      responseSchema: geminiSchema,
+      responseSchema: translationSchema,
       temperature: 0.15,
       seed: 42
     },
@@ -129,4 +143,8 @@ Incorrect:
   } catch (error) {
     throw new Error(`Error calling Gemini API: ${error.message}`);
   }
+};
+
+module.exports = {
+  translate,
 };

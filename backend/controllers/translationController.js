@@ -1,6 +1,6 @@
 const translationService = require("../services/translationService");
 
-export const translateIdiom = async (req, res) => {
+const translateIdiom = async (req, res) => {
     try {
         const { idiom } = req.params;
         if (!idiom) {
@@ -12,4 +12,8 @@ export const translateIdiom = async (req, res) => {
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
+};
+
+module.exports = {
+    translateIdiom,
 };

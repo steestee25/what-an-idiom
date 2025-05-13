@@ -1,6 +1,6 @@
-import { SchemaType } from "@google/generative-ai";
+const { SchemaType } = require("@google/generative-ai");
 
-export const idiomSchema = {
+const idiomSchema = {
     type: "object",
     properties: {
         isIdiom: {type: "boolean"},
@@ -33,7 +33,7 @@ export const idiomSchema = {
     required: ["idiom", "sourceLanguage", "targetLanguage", "translations"]
 };
 
-export const geminiSchema = {
+const translationSchema = {
     description: "Object that contains the searched idiom and a list of translation objects",
     type: SchemaType.OBJECT,
     properties: {
@@ -100,4 +100,9 @@ export const geminiSchema = {
     },
     required: ["isIdiom", "isIdiomVerified", "isOffensive", "idiom", "sourceLanguage", "targetLanguage", "translations"],
     propertyOrdering: ["isIdiom", "isOffensive", "idiom", "sourceLanguage", "targetLanguage", "translations"]
+};
+
+module.exports = {
+    idiomSchema,
+    translationSchema,
 };
