@@ -31,4 +31,14 @@ describe('User Controller', () => {
     expect(mockRes.status).toHaveBeenCalledWith(200);
     expect(mockRes.json).toHaveBeenCalledWith({ message: "OK" });
   });
+
+  it('should respond with status 500 on service error', async () => {
+    users.getUser.mockResolvedValue({ emailAddresses: [{ emailAddress: 'test@example.com' }] });
+    mockCreateUser.mockRejectedValue(new Error('Service error'));
+
+    await createUser(mockReq, mockRes);
+
+    expect(mockRes.status).toHaveBeenCalledWith(500);
+    expect(mockRes.json).toHaveBeenCalledWith({ error: 'Service error' });
+  });
 });
