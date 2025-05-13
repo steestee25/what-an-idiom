@@ -1,6 +1,7 @@
 const { translate } = require('../services/translationService');
 const neo4j = require('neo4j-driver');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
+const { translationSchema } = require('../schemas/idiom');
 
 jest.mock('neo4j-driver');
 jest.mock('@google/generative-ai');
@@ -47,5 +48,22 @@ describe('translateService', () => {
     expect(result).toEqual(fakeResult);
     expect(mockSession.close).toHaveBeenCalled();
     expect(mockAIClient.getGenerativeModel).not.toHaveBeenCalled();
+  });
+
+  it('falls back to Gemini API when no Neo4j records', async () => {
+    mockSession.run.mockResolvedValue({ records: [] });
+    const aiResponse = { response: { text: () => JSON.stringify([{ translation: 'In bocca al lupo' }]) } };
+    mockModel.generateContent.mockResolvedValue(aiResponse);
+
+    const result = await translate('good luck');
+
+    expect(mockSession.run).toHaveBeenCalled();
+    expect(mockAIClient.getGenerativeModel).toHaveBeenCalledWith({
+      model: 'gemini-2.0-flash',
+      generationConfig: expect.objectContaining({ responseSchema: translationSchema }),
+    });
+    expect(mockModel.generateContent).toHaveBeenCalled();
+    expect(result).toEqual([{ translation: 'In bocca al lupo' }]);
+    expect(mockSession.close).toHaveBeenCalled();
   });
 });
