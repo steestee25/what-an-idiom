@@ -1,0 +1,132 @@
+import { GoogleGenerativeAI } from "@google/generative-ai";
+const genAI = new GoogleGenerativeAI(process.env.API_KEY);
+const { geminiSchema } = require("../schemas/idiom");
+
+const neo4j = require('neo4j-driver');
+
+const URI = process.env.NEO4J_URI;
+const USER = process.env.NEO4J_USERNAME;
+const PASSWORD = process.env.NEO4J_PASSWORD;
+
+const driver = neo4j.driver(URI, neo4j.auth.basic(USER, PASSWORD));
+
+export const translate = async (idiom) => {
+
+  const trimmedIdiom = idiom.trim();
+
+  // First, try to query Neo4j for a verified translation in the admin vocabulary
+  const session = driver.session();
+  try {
+    const cypherQuery = `
+      MATCH (u:User {admin: true})-[:HAS_VOCABULARY]->(v:Vocabulary)-[:CONTAINS_IDIOM]->(idiom:Idiom)
+      WHERE toLower(idiom.expression) CONTAINS toLower($idiom)
+      MATCH (idiom)-[:TRANSLATES_INTO]->(translation:Idiom)
+      MATCH (idiom)-[:APPEARS_IN]->(sourceContext:Context)
+      MATCH (translation)-[:APPEARS_IN]->(targetContext:Context)
+      MATCH (sourceContext)-[:ASSOCIATED_WITH]->(targetContext)
+      WITH idiom.expression AS idiom,
+        idiom.language AS sourceLanguage,
+        translation.language AS targetLanguage,
+        translation.expression AS translation,
+        sourceContext.phrase AS examplePhraseSourceLanguage,
+        targetContext.phrase AS examplePhraseTargetLanguage
+      WITH sourceLanguage, idiom, targetLanguage,
+        COLLECT({
+          translation: translation,
+          examplePhraseSourceLanguage: examplePhraseSourceLanguage,
+          examplePhraseTargetLanguage: examplePhraseTargetLanguage
+        }) AS translations
+      RETURN {
+        isIdiom: true,
+        isOffensive: false,
+        isIdiomVerified: true,
+        idiom: idiom,
+        sourceLanguage: sourceLanguage,
+        targetLanguage: targetLanguage,
+        translations: translations
+      } AS result
+    `;
+    const result = await session.run(cypherQuery, { idiom: trimmedIdiom });
+
+    if (result.records.length > 0) {
+      const record = result.records[0];
+      const object = record.get('result');
+      return object;
+    }
+  } catch (error) {
+    throw new Error(`Neo4j query error: ${error.message}`);
+  } finally {
+    await session.close();
+  }
+
+  // Fallback: if no verified translation is found, call the Gemini API
+  const model = genAI.getGenerativeModel({
+    model: "gemini-2.0-flash",
+    generationConfig: {
+      responseMimeType: "application/json",
+      responseSchema: geminiSchema,
+      temperature: 0.15,
+      seed: 42
+    },
+  });
+
+  const prompt = `Translate the English idiom "${idiom}" into Italian. Follow these detailed guidelines:
+
+1. **Idiomatic Accuracy:**  
+  - Use only **widely recognized, natural Italian idioms** that convey the same meaning.  
+  - Do **not** provide literal translations unless they are actually used in everyday Italian.  
+
+2. **Consistency & Determinism:**  
+  - Ensure that each translation follows idiomatic usage.  
+  - If an idiom has multiple valid translations, prioritize the most commonly used.  
+
+3. **Example Sentences:**  
+  - For each translation, include:  
+    - An **English** example sentence with the idiom highlighted inside << >> .  
+    - An **Italian** example sentence with the idiomatic translation inside << >>.  
+
+4. **Common Usage Validation:**  
+  - Check if the idiomatic expression appears in **reputable Italian phrasebooks, dictionaries, or everyday speech**.  
+  - If a translation is **not commonly found in Italian idiomatic speech**, **discard it**.  
+
+5. **Strict Exclusion of Literal Translations:**  
+  - Do **not** include unnatural, rarely used, or word-for-word translations.  
+
+6. **Third Translation Rule:**  
+  - By default, include **two** translations.  
+  - Add a **third** translation **only if it is widely recognized and commonly used**.  
+    
+7. **If the input is not an idiom:**
+  - Set the isIdiom property to false
+
+For example, when translating "call it a day" into Italian:  
+Correct:
+[
+  {
+    "translation": "Farla finita per oggi",
+    "examplePhraseSourceLanguage": "Let's <<call it a day>> and go home.",
+    "examplePhraseTargetLanguage": "<<Facciamola finita per oggi>> e andiamo a casa."
+  },
+  {
+    "translation": "Chiudere bottega",
+    "examplePhraseSourceLanguage": "It's getting late, let's <<call it a day>> and go home.",
+    "examplePhraseTargetLanguage": "Si sta facendo tardi, <<chiudiamo bottega>> e andiamo a casa."
+  }
+]
+Incorrect:
+[
+  {
+    "translation": "Chiamarlo un giorno",
+    "examplePhraseSourceLanguage": "Let's <<call it a day>> and go home.",
+    "examplePhraseTargetLanguage": "Andiamo a casa, <<chiamamolo un giorno>>."
+  }
+]
+`;
+
+  try {
+    const resultGemini = await model.generateContent(prompt);
+    return JSON.parse(resultGemini.response.text());
+  } catch (error) {
+    throw new Error(`Error calling Gemini API: ${error.message}`);
+  }
+};

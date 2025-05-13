@@ -1,0 +1,18 @@
+{
+  "scripts": {
+    "vercel-local": "vercel dev",
+    "vercel-deploy": "vercel --prod"
+  },
+  "dependencies": {
+    "@clerk/clerk-sdk-node": "^4.13.23",
+    "@google/generative-ai": "^0.24.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "neo4j-driver": "^5.28.1",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^4.6.3"
+  },
+  "devDependencies": {
+    "vercel": "^41.4.1"
+  }
+}
