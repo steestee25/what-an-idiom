@@ -83,6 +83,48 @@ router.get('/:idiom', ClerkExpressRequireAuth({
   }
 }), translationController.translateIdiom);
 
+/**
+ * @swagger
+ * /translation/moreContexts:
+ *   post:
+ *     summary: Retrieve more context phrases for a specific idiom (requires authentication)
+ *     description: >
+ *       This **protected** endpoint returns more context phrases for a given idiom
+ *       
+ *     tags:
+ *       - Translations
+ *     responses:
+ *       200:
+ *         description: "List of additional contexts"
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               minItems: 2
+ *               maxItems: 2
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   translation:
+ *                     type: string
+ *                   examplePhraseSourceLanguage:
+ *                     type: string
+ *                   examplePhraseTargetLanguage:
+ *                     type: string
+ *                 required:
+ *                   - translation
+ *                   - examplePhraseSourceLanguage
+ *                   - examplePhraseTargetLanguage
+ *               example:
+ *                 - translation: "Basta per oggi"
+ *                   examplePhraseSourceLanguage: "It's getting late, let's call it a day."
+ *                   examplePhraseTargetLanguage: "Si sta facendo tardi, basta per oggi."
+ *                 - translation: "Basta così"
+ *                   examplePhraseSourceLanguage: "I'm tired, let's call it a day."
+ *                   examplePhraseTargetLanguage: "Sono stanco, basta così."
+ *       500:
+ *         description: Internal server error
+ */
 router.post('/moreContexts', ClerkExpressRequireAuth({
   secretKey: process.env.CLERK_SECRET_KEY,
   onError: (error) => {
