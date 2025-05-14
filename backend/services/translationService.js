@@ -145,6 +145,32 @@ Incorrect:
   }
 };
 
+const moreContexts = async (idiom, currentTranslations) => {
+  const model = getAIClient().getGenerativeModel({
+    model: "gemini-2.0-flash",
+    generationConfig: {
+      responseMimeType: "application/json",
+      responseSchema: moreContextsSchema,
+      temperature: 0.15,
+      seed: 42
+    },
+  });
+
+  const prompt = `Given the English idiom "${idiom}" and the array of existing translations and context 
+  phrases that include both English and Italian: ${currentTranslations}, generate 2 additional usage examples. 
+  You may reuse translations from the provided examples if they are more natural or accurate, rather than 
+  forcing new or overly literal translations. Focus on delivering clear, relevant usage contexts. Keep the 
+  <<>> notation to wrap the idiom in the source and target language.`;  
+
+  try {
+    const resultGemini = await model.generateContent(prompt);
+    return JSON.parse(resultGemini.response.text());
+  } catch (error) {
+    throw new Error(`Error calling Gemini API: ${error.message}`);
+  }
+};
+
 module.exports = {
   translate,
+  moreContexts,
 };
