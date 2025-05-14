@@ -14,6 +14,21 @@ const translateIdiom = async (req, res) => {
     }
 };
 
+const moreContexts = async (req, res) => {
+    try {
+        const { idiom, currentTranslations } = req.body;
+        if (!idiom || !currentTranslations) {
+            return res.status(400).json({ error: "Missing body data" });
+        }
+
+        const moreContexts = await translationService.moreContexts(idiom, currentTranslations);
+        res.json(moreContexts);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+}
+
 module.exports = {
     translateIdiom,
+    moreContexts,
 };
