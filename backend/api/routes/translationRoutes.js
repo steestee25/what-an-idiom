@@ -83,4 +83,11 @@ router.get('/:idiom', ClerkExpressRequireAuth({
   }
 }), translationController.translateIdiom);
 
+router.post('/moreContexts', ClerkExpressRequireAuth({
+  secretKey: process.env.CLERK_SECRET_KEY,
+  onError: (error) => {
+    console.error('Authentication error:', error);
+  }
+}), translationController.moreContexts);
+
 module.exports = router;
