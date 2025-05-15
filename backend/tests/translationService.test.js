@@ -136,4 +136,21 @@ describe('moreContexts', () => {
       }
     ]);
   });
+
+  it('throws error on Gemini API failure', async () => {
+    mockModel.generateContent.mockRejectedValue(new Error('AI fail'));
+
+    await expect(moreContexts('test', JSON.stringify([
+      {
+        translation: "Basta per oggi",
+        examplePhraseSourceLanguage: "It's getting late, let's call it a day.",
+        examplePhraseTargetLanguage: "Si sta facendo tardi, basta per oggi."
+      },
+      {
+        translation: "Basta così",
+        examplePhraseSourceLanguage: "I'm tired, let's call it a day.",
+        examplePhraseTargetLanguage: "Sono stanco, basta così."
+      }
+    ]))).rejects.toThrow('Error calling Gemini API: AI fail');
+  });
 });
