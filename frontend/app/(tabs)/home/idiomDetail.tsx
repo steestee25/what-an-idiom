@@ -47,17 +47,25 @@ export default function IdiomDetail() {
   const [isValidIdiom, setIsValidIdiom] = useState<boolean>(true);
   const [isVerifiedIdiom, setIsVerifiedIdiom] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(true);
+  const [isLoadingMoreContexts, setIsLoadingMoreContexts] = useState(false);
   const { isLoaded, isSignedIn, getToken } = useAuth();
   const [snackbarVisible, setSnackbarVisible] = useState(false);
 
   const handleSubmit = async () => {
-    const context = {
-      idiom: normalizedIdiom,
-      currentTranslations: translations
-    };
-    const token = await getToken();
-    const response = await fetchMoreContexts(JSON.stringify(context), token);
-    setAdditionalContexts(response);
+    setIsLoadingMoreContexts(true); // Show loading indicator
+    try {
+      const context = {
+        idiom: normalizedIdiom,
+        currentTranslations: translations,
+      };
+      const token = await getToken();
+      const response = await fetchMoreContexts(JSON.stringify(context), token);
+      setAdditionalContexts(response);
+    } catch (error) {
+      console.error("Error fetching more contexts:", error);
+    } finally {
+      setIsLoadingMoreContexts(false); // Hide loading indicator
+    }
   };
 
   /**
@@ -295,9 +303,18 @@ export default function IdiomDetail() {
               </Card>
               {additionalContexts.length == 0 && (
                 <View style={homeStyles.searchButton}>
-                  <Button mode="contained" buttonColor={COLORS.primary}
-                      labelStyle={{ fontFamily: 'ABeeZee-Medium' }} onPress={handleSubmit}>
-                      More context phrases
+                  <Button
+                    mode="contained"
+                    buttonColor={COLORS.primary}
+                    labelStyle={{ fontFamily: 'ABeeZee-Medium' }}
+                    onPress={handleSubmit}
+                    disabled={isLoadingMoreContexts} // Disable button while loading
+                  >
+                    {isLoadingMoreContexts ? (
+                      <ActivityIndicator size="small" color={COLORS.lighter} />
+                    ) : (
+                      "More context phrases"
+                    )}
                   </Button>
                 </View>
               )}
