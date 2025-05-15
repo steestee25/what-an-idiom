@@ -82,4 +82,34 @@ describe('moreContexts', () => {
     expect(mockRes.json).toHaveBeenCalledWith({ error: 'Missing body data' });
     expect(translationService.moreContexts).not.toHaveBeenCalled();
   });
+
+  it('should call translationService.moreContexts and return contexts on success', async () => {
+    const fakeCurrent = [
+      { translation: 'Basta per oggi' },
+      { translation: 'Basta così' }
+    ];
+    const fakeMore = [
+      {
+        translation: "Basta per oggi",
+        examplePhraseSourceLanguage: "It's getting late, let's call it a day.",
+        examplePhraseTargetLanguage: "Si sta facendo tardi, basta per oggi."
+      },
+      {
+        translation: "Basta così",
+        examplePhraseSourceLanguage: "I'm tired, let's call it a day.",
+        examplePhraseTargetLanguage: "Sono stanco, basta così."
+      }
+    ];
+    mockReq.body = {
+      idiom: 'call_it_a_day',
+      currentTranslations: fakeCurrent
+    };
+    translationService.moreContexts.mockResolvedValue(fakeMore);
+
+    await moreContexts(mockReq, mockRes);
+
+    expect(translationService.moreContexts).toHaveBeenCalledWith('call_it_a_day', fakeCurrent);
+    expect(mockRes.json).toHaveBeenCalledWith(fakeMore);
+    expect(mockRes.status).not.toHaveBeenCalled();
+  });
 });
