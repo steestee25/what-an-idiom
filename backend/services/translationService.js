@@ -151,16 +151,53 @@ const moreContexts = async (idiom, currentTranslations) => {
     generationConfig: {
       responseMimeType: "application/json",
       responseSchema: moreContextsSchema,
-      temperature: 0.15,
+      temperature: 0.75,
       seed: 42
     },
   });
 
-  const prompt = `Given the English idiom "${idiom}" and the array of existing translations and context 
-  phrases that include both English and Italian: ${currentTranslations}, generate 2 additional usage examples. 
-  You may reuse translations from the provided examples if they are more natural or accurate, rather than 
-  forcing new or overly literal translations. Focus on delivering clear, relevant usage contexts. Keep the 
-  <<>> notation to wrap the idiom in the source and target language.`;  
+  const prompt = `
+You are given an English idiom: "${idiom}"
+
+These are the only allowed Italian idiomatic translations:
+${currentTranslations.map(t => `- "${t.translation}"`).join('\n')}
+
+These translations must be used exactly as written — no variations, additions, or new ones are allowed.
+
+---
+
+These are the example phrases that have already been used and **must not be repeated**:
+
+${currentTranslations.map(t => {
+    return `- "${t.translation}": "${t.examplePhraseSourceLanguage}" / "${t.examplePhraseTargetLanguage}"`;
+  }).join('\n')}
+
+---
+
+ Your task is to generate **two new usage examples**, reusing each translation once.
+
+📌 Requirements:
+1.  Use **only** the allowed translations above — strictly no new ones.
+2.  Do **not repeat** or closely paraphrase the already used phrases listed above.
+3.  Write realistic, natural sentences that reflect **everyday language**.
+4.  Output must follow this structure:
+[
+  {
+    "translation": "Farla finita per oggi",
+    "examplePhraseSourceLanguage": "New sentence with <<call it a day>>.",
+    "examplePhraseTargetLanguage": "New sentence with <<farla finita per oggi>>."
+  },
+  {
+    "translation": "Chiudere bottega",
+    "examplePhraseSourceLanguage": "Another new sentence with <<call it a day>>.",
+    "examplePhraseTargetLanguage": "Another new sentence with <<chiudere bottega>>."
+  }
+]
+
+📎 Wrap the idiom in << >> in both source and target sentences.
+
+Now return only the JSON array with the new example phrases.
+  `;
 
   try {
     const resultGemini = await model.generateContent(prompt);
