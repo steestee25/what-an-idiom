@@ -1,4 +1,4 @@
-const { translateIdiom } = require('../controllers/translationController');
+const { translateIdiom, moreContexts } = require('../controllers/translationController');
 const translationService = require('../services/translationService');
 
 jest.mock('../services/translationService');
