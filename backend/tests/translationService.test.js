@@ -1,12 +1,12 @@
-const { translate } = require('../services/translationService');
+const { translate, moreContexts, _resetClientsForTest } = require('../services/translationService');
 const neo4j = require('neo4j-driver');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
-const { translationSchema } = require('../schemas/idiom');
+const { translationSchema, moreContextsSchema } = require('../schemas/idiom');
 
 jest.mock('neo4j-driver');
 jest.mock('@google/generative-ai');
 
-describe('translateService', () => {
+describe('translate', () => {
   let mockSession;
   let mockDriver;
   let mockModel;
@@ -27,6 +27,8 @@ describe('translateService', () => {
     delete process.env.NEO4J_URI;
     delete process.env.NEO4J_USERNAME;
     delete process.env.NEO4J_PASSWORD;
+
+    _resetClientsForTest();
   });
 
   it('returns Neo4j translation when available', async () => {

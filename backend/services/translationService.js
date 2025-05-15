@@ -170,7 +170,13 @@ const moreContexts = async (idiom, currentTranslations) => {
   }
 };
 
+function _resetClientsForTest() {
+  driver = undefined;
+  aiClient = undefined;
+}
+
 module.exports = {
   translate,
   moreContexts,
+  _resetClientsForTest,
 };
