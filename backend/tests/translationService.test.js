@@ -84,3 +84,56 @@ describe('translate', () => {
     expect(mockSession.close).toHaveBeenCalled();
   });
 });
+
+describe('moreContexts', () => {
+  let mockModel;
+  let mockAIClient;
+
+  beforeAll(() => {
+    mockModel = { generateContent: jest.fn() };
+    mockAIClient = { getGenerativeModel: jest.fn(() => mockModel) };
+    GoogleGenerativeAI.mockImplementation(() => mockAIClient);
+  });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+
+    _resetClientsForTest();
+  });
+
+  it('get more contexts when calling moreContexts', async () => {
+    const aiResponse = { response: { text: () => JSON.stringify([
+      {
+        translation: "Basta per oggi",
+        examplePhraseSourceLanguage: "It's getting late, let's call it a day.",
+        examplePhraseTargetLanguage: "Si sta facendo tardi, basta per oggi."
+      },
+      {
+        translation: "Basta così",
+        examplePhraseSourceLanguage: "I'm tired, let's call it a day.",
+        examplePhraseTargetLanguage: "Sono stanco, basta così."
+      }
+    ]) } };
+    mockModel.generateContent.mockResolvedValue(aiResponse);
+
+    const result = await moreContexts('call it a day', aiResponse);
+
+    expect(mockAIClient.getGenerativeModel).toHaveBeenCalledWith({
+      model: 'gemini-2.0-flash',
+      generationConfig: expect.objectContaining({ responseSchema: moreContextsSchema }),
+    });
+    expect(mockModel.generateContent).toHaveBeenCalled();
+    expect(result).toEqual([
+      {
+        translation: "Basta per oggi",
+        examplePhraseSourceLanguage: "It's getting late, let's call it a day.",
+        examplePhraseTargetLanguage: "Si sta facendo tardi, basta per oggi."
+      },
+      {
+        translation: "Basta così",
+        examplePhraseSourceLanguage: "I'm tired, let's call it a day.",
+        examplePhraseTargetLanguage: "Sono stanco, basta così."
+      }
+    ]);
+  });
+});
