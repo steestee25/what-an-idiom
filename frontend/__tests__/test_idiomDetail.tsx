@@ -1,10 +1,9 @@
 import React from 'react';
-import { Text } from 'react-native';
 import { render, waitFor, fireEvent } from '@testing-library/react-native';
 import IdiomDetail from '../app/(tabs)/home/idiomDetail';
 import { useAuth } from '@clerk/clerk-expo';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { fetchTranslation } from '../api/home/translation';
+import { fetchTranslation, fetchMoreContexts } from '../api/home/translation';
 import { Provider as PaperProvider } from 'react-native-paper';
 
 const renderWithProviders = (ui: React.ReactElement) => {
@@ -25,6 +24,7 @@ const mockedUseAuth = useAuth as jest.Mock;
 const mockedUseRoute = useRoute as jest.Mock;
 const mockedUseNavigation = useNavigation as jest.Mock;
 const mockedFetchTranslation = fetchTranslation as jest.Mock;
+const mockedFetchMoreContexts = fetchMoreContexts as jest.Mock;
 
 describe('IdiomDetail', () => {
     beforeEach(() => {
@@ -76,6 +76,40 @@ describe('IdiomDetail', () => {
             expect(getByText('• fondi di salvataggio')).toBeTruthy();
             // Ensure that there is no error view element rendered
             expect(queryByText(/is either not recognized or is offensive/)).toBeNull();
+        });
+    });
+
+    it('displays additional context phrases when the button is pressed', async () => {
+        mockedFetchTranslation.mockResolvedValue({
+            isIdiom: true,
+            isOffensive: false,
+            isIdiomVerified: true,
+            translations: []
+        });
+
+        mockedFetchMoreContexts.mockResolvedValue([
+            {
+                translation: 'Basta per oggi',
+                examplePhraseSourceLanguage: "It's getting late, let's call it a day.",
+                examplePhraseTargetLanguage: 'Si sta facendo tardi, basta per oggi.'
+            },
+            {
+                translation: 'Basta così',
+                examplePhraseSourceLanguage: "I'm tired, let's call it a day.",
+                examplePhraseTargetLanguage: 'Sono stanco, basta così.'
+            }
+        ]);
+
+        const { getByText, queryByText } = renderWithProviders(<IdiomDetail />);
+        await waitFor(() => {
+            expect(getByText('More context phrases')).toBeTruthy();
+        });
+
+        fireEvent.press(getByText('More context phrases'));
+
+        await waitFor(() => {
+            expect(queryByText("It's getting late, let's call it a day.")).toBeTruthy();
+            expect(queryByText("I'm tired, let's call it a day.")).toBeTruthy();
         });
     });
 
