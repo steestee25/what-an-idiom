@@ -102,7 +102,7 @@ describe('moreContexts', () => {
   });
 
   it('get more contexts when calling moreContexts', async () => {
-    const aiResponse = { response: { text: () => JSON.stringify([
+    const currentTranslations = [
       {
         translation: "Basta per oggi",
         examplePhraseSourceLanguage: "It's getting late, let's call it a day.",
@@ -113,34 +113,38 @@ describe('moreContexts', () => {
         examplePhraseSourceLanguage: "I'm tired, let's call it a day.",
         examplePhraseTargetLanguage: "Sono stanco, basta così."
       }
-    ]) } };
+    ];
+
+    const fakeNewExamples = [
+      {
+        translation: "Farla finita per ora",
+        examplePhraseSourceLanguage: "Let’s wrap this up and call it a day.",
+        examplePhraseTargetLanguage: "Chiudiamo e facciamola finita per oggi."
+      },
+      {
+        translation: "Mettere fine alla giornata",
+        examplePhraseSourceLanguage: "I'm done, time to call it a day.",
+        examplePhraseTargetLanguage: "Ho finito, è ora di chiudere."
+      }
+    ];
+
+    const aiResponse = {
+      response: { text: () => JSON.stringify(fakeNewExamples) }
+    };
     mockModel.generateContent.mockResolvedValue(aiResponse);
-
-    const result = await moreContexts('call it a day', aiResponse);
-
+  
+    const result = await moreContexts('call it a day', currentTranslations);
+  
     expect(mockAIClient.getGenerativeModel).toHaveBeenCalledWith({
       model: 'gemini-2.0-flash',
       generationConfig: expect.objectContaining({ responseSchema: moreContextsSchema }),
     });
     expect(mockModel.generateContent).toHaveBeenCalled();
-    expect(result).toEqual([
-      {
-        translation: "Basta per oggi",
-        examplePhraseSourceLanguage: "It's getting late, let's call it a day.",
-        examplePhraseTargetLanguage: "Si sta facendo tardi, basta per oggi."
-      },
-      {
-        translation: "Basta così",
-        examplePhraseSourceLanguage: "I'm tired, let's call it a day.",
-        examplePhraseTargetLanguage: "Sono stanco, basta così."
-      }
-    ]);
+    expect(result).toEqual(fakeNewExamples);
   });
 
   it('throws error on Gemini API failure', async () => {
-    mockModel.generateContent.mockRejectedValue(new Error('AI fail'));
-
-    await expect(moreContexts('test', JSON.stringify([
+    const currentTranslations = [
       {
         translation: "Basta per oggi",
         examplePhraseSourceLanguage: "It's getting late, let's call it a day.",
@@ -151,6 +155,12 @@ describe('moreContexts', () => {
         examplePhraseSourceLanguage: "I'm tired, let's call it a day.",
         examplePhraseTargetLanguage: "Sono stanco, basta così."
       }
-    ]))).rejects.toThrow('Error calling Gemini API: AI fail');
+    ];
+  
+    mockModel.generateContent.mockRejectedValue(new Error('AI fail'));
+  
+    await expect(
+      moreContexts('test', currentTranslations)
+    ).rejects.toThrow('Error calling Gemini API: AI fail');
   });
 });
