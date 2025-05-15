@@ -3,7 +3,7 @@ const translationService = require('../services/translationService');
 
 jest.mock('../services/translationService');
 
-describe('Translation Controller', () => {
+describe('translateIdiom', () => {
   let mockReq;
   let mockRes;
 
@@ -47,5 +47,39 @@ describe('Translation Controller', () => {
     expect(translationService.translate).toHaveBeenCalledWith('good_luck');
     expect(mockRes.status).toHaveBeenCalledWith(500);
     expect(mockRes.json).toHaveBeenCalledWith({ error: 'Service failure' });
+  });
+});
+
+describe('moreContexts', () => {
+  let mockReq;
+  let mockRes;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockReq = {
+      params: {},
+      body: {}
+    };
+    mockRes = {
+      status: jest.fn().mockReturnThis(),
+      json: jest.fn()
+    };
+  });
+
+  it('should respond with 400 if idiom or currentTranslations is missing', async () => {
+    // Case 1: no body at all
+    await moreContexts(mockReq, mockRes);
+    expect(mockRes.status).toHaveBeenCalledWith(400);
+    expect(mockRes.json).toHaveBeenCalledWith({ error: 'Missing body data' });
+    expect(translationService.moreContexts).not.toHaveBeenCalled();
+
+    // Case 2: idiom provided but currentTranslations missing
+    mockReq.body = { idiom: 'call_it_a_day' };
+    mockRes.status.mockClear();
+    mockRes.json.mockClear();
+    await moreContexts(mockReq, mockRes);
+    expect(mockRes.status).toHaveBeenCalledWith(400);
+    expect(mockRes.json).toHaveBeenCalledWith({ error: 'Missing body data' });
+    expect(translationService.moreContexts).not.toHaveBeenCalled();
   });
 });
