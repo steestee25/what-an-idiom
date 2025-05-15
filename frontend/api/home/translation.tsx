@@ -27,6 +27,14 @@ export async function fetchTranslation(idiom: string, token: string | null) {
   }
 }
 
+/**
+ * Fetches more context phrases for a given idiom.
+ *
+ * @param {string} context - The current context, which contains the idiom and the respective translations + context phrases
+ * @param {string} token - The Clerk authentication token.
+ * @returns {Promise<Object>} The parsed JSON response from the server.
+ * @throws Will throw an error if the network response is not OK.
+ */
 export async function fetchMoreContexts(context: string, token: string | null) {
   try {
     const serverUrl = process.env.EXPO_PUBLIC_REACT_APP_API_URL;
