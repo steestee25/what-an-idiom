@@ -112,4 +112,21 @@ describe('moreContexts', () => {
     expect(mockRes.json).toHaveBeenCalledWith(fakeMore);
     expect(mockRes.status).not.toHaveBeenCalled();
   });
+
+  it('should respond with 500 on service error', async () => {
+    mockReq.body = {
+      idiom: 'call_it_a_day',
+      currentTranslations: [{ translation: 'foo' }]
+    };
+    translationService.moreContexts.mockRejectedValue(new Error('Service failure'));
+
+    await moreContexts(mockReq, mockRes);
+
+    expect(translationService.moreContexts).toHaveBeenCalledWith(
+      'call_it_a_day',
+      [{ translation: 'foo' }]
+    );
+    expect(mockRes.status).toHaveBeenCalledWith(500);
+    expect(mockRes.json).toHaveBeenCalledWith({ error: 'Service failure' });
+  });
 });
