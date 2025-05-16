@@ -6,9 +6,10 @@
  */
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView, ActivityIndicator } from 'react-native';
-import { Appbar, Text, Card, Chip } from 'react-native-paper';
+import { Appbar, Text, Card, Chip, Button } from 'react-native-paper';
 import { COLORS } from '@/constants/theme';
 import { styles } from '../../../styles/home/idiomDetail.styles';
+import { styles as homeStyles } from '../../../styles/home/home.styles';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import AntDesign from '@expo/vector-icons/AntDesign';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -19,7 +20,7 @@ import ErrorView from './error';
 
 import { Translation } from '@/types';
 
-import { fetchTranslation } from '../../../api/home/translation';
+import { fetchMoreContexts, fetchTranslation } from '../../../api/home/translation';
 
 /**
  * @function IdiomDetail
@@ -29,6 +30,7 @@ import { fetchTranslation } from '../../../api/home/translation';
  * It performs the following tasks:
  * - Retrieves the idiom and checks for authentication using Clerk.
  * - Fetches idiom translations and context phrases from the backend.
+ * - Allows to fetch more context phrases from the backend.
  * - Displays validation and verified status via UI chips.
  * - Renders error screen if idiom is invalid.
  *
@@ -41,11 +43,30 @@ export default function IdiomDetail() {
 
   const [normalizedIdiom, setNormalizedIdiom] = useState<string>("");
   const [translations, setTranslations] = useState<Translation[]>([]);
+  const [additionalContexts, setAdditionalContexts] = useState<Translation[]>([]);
   const [isValidIdiom, setIsValidIdiom] = useState<boolean>(true);
   const [isVerifiedIdiom, setIsVerifiedIdiom] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(true);
+  const [isLoadingMoreContexts, setIsLoadingMoreContexts] = useState(false);
   const { isLoaded, isSignedIn, getToken } = useAuth();
   const [snackbarVisible, setSnackbarVisible] = useState(false);
+
+  const handleSubmit = async () => {
+    setIsLoadingMoreContexts(true); // Show loading indicator
+    try {
+      const context = {
+        idiom: normalizedIdiom,
+        currentTranslations: translations,
+      };
+      const token = await getToken();
+      const response = await fetchMoreContexts(JSON.stringify(context), token);
+      setAdditionalContexts(response);
+    } catch (error) {
+      console.error("Error fetching more contexts:", error);
+    } finally {
+      setIsLoadingMoreContexts(false); // Hide loading indicator
+    }
+  };
 
   /**
    * @description
@@ -239,11 +260,68 @@ export default function IdiomDetail() {
                       );
                     })}
                   </View>
+                  <View style={{ marginTop: '5%' }}>
+                    {additionalContexts.map((item, index) => {
+                      const renderWithHighlights = (text: string) => {
+                        const parts = text.split(/(<<.*?>>)/g);
+                        return parts.map((part: string, idx: number) => {
+                          if (part.startsWith("<<") && part.endsWith(">>")) {
+                            const highlighted = part.slice(2, -2); // Remove << and >>
+                            return (
+                              <Text key={idx} style={styles.highlightedText}>
+                                {highlighted}
+                              </Text>
+                            );
+                          } else {
+                            return <Text key={idx} style={styles.partText}>{part}</Text>;
+                          }
+                        });
+                      };
+
+                      return (
+                        <View key={index} style={styles.examplesView}>
+                          <View style={{
+                            width: 4,
+                            backgroundColor: COLORS.primary,
+                            opacity: 0.5,
+                            marginRight: 10,
+                            borderRadius: 100,
+                          }} />
+                          <View style={{ flex: 1 }}>
+                            <Text variant="bodyLarge" style={styles.examplePhraseSourceLanguage}>
+                              {renderWithHighlights(item.examplePhraseSourceLanguage)}
+                            </Text>
+                            <Text variant="bodyLarge" style={styles.examplePhraseTargetLanguage}>
+                              {renderWithHighlights(item.examplePhraseTargetLanguage)}
+                            </Text>
+                          </View>
+                        </View>
+                      );
+                    })}
+                  </View>
                 </Card.Content>
               </Card>
+              {additionalContexts.length == 0 && (
+                <View style={homeStyles.searchButton}>
+                  <Button
+                    mode="contained"
+                    buttonColor={COLORS.primary}
+                    labelStyle={{ fontFamily: 'ABeeZee-Medium' }}
+                    onPress={handleSubmit}
+                    disabled={isLoadingMoreContexts} // Disable button while loading
+                  >
+                    {isLoadingMoreContexts ? (
+                      <ActivityIndicator size="small" color={COLORS.lighter} />
+                    ) : (
+                      "More context phrases"
+                    )}
+                  </Button>
+                </View>
+              )}
             </View>
           )}
         </View>
+
         {/*Snackbar to show error message*/}
         <Snackbar
           visible={snackbarVisible}

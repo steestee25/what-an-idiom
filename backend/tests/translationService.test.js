@@ -1,12 +1,12 @@
-const { translate } = require('../services/translationService');
+const { translate, moreContexts, _resetClientsForTest } = require('../services/translationService');
 const neo4j = require('neo4j-driver');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
-const { translationSchema } = require('../schemas/idiom');
+const { translationSchema, moreContextsSchema } = require('../schemas/idiom');
 
 jest.mock('neo4j-driver');
 jest.mock('@google/generative-ai');
 
-describe('translateService', () => {
+describe('translate', () => {
   let mockSession;
   let mockDriver;
   let mockModel;
@@ -27,6 +27,8 @@ describe('translateService', () => {
     delete process.env.NEO4J_URI;
     delete process.env.NEO4J_USERNAME;
     delete process.env.NEO4J_PASSWORD;
+
+    _resetClientsForTest();
   });
 
   it('returns Neo4j translation when available', async () => {
@@ -80,5 +82,85 @@ describe('translateService', () => {
 
     await expect(translate('test')).rejects.toThrow('Error calling Gemini API: AI fail');
     expect(mockSession.close).toHaveBeenCalled();
+  });
+});
+
+describe('moreContexts', () => {
+  let mockModel;
+  let mockAIClient;
+
+  beforeAll(() => {
+    mockModel = { generateContent: jest.fn() };
+    mockAIClient = { getGenerativeModel: jest.fn(() => mockModel) };
+    GoogleGenerativeAI.mockImplementation(() => mockAIClient);
+  });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+
+    _resetClientsForTest();
+  });
+
+  it('get more contexts when calling moreContexts', async () => {
+    const currentTranslations = [
+      {
+        translation: "Basta per oggi",
+        examplePhraseSourceLanguage: "It's getting late, let's call it a day.",
+        examplePhraseTargetLanguage: "Si sta facendo tardi, basta per oggi."
+      },
+      {
+        translation: "Basta così",
+        examplePhraseSourceLanguage: "I'm tired, let's call it a day.",
+        examplePhraseTargetLanguage: "Sono stanco, basta così."
+      }
+    ];
+
+    const fakeNewExamples = [
+      {
+        translation: "Farla finita per ora",
+        examplePhraseSourceLanguage: "Let’s wrap this up and call it a day.",
+        examplePhraseTargetLanguage: "Chiudiamo e facciamola finita per oggi."
+      },
+      {
+        translation: "Mettere fine alla giornata",
+        examplePhraseSourceLanguage: "I'm done, time to call it a day.",
+        examplePhraseTargetLanguage: "Ho finito, è ora di chiudere."
+      }
+    ];
+
+    const aiResponse = {
+      response: { text: () => JSON.stringify(fakeNewExamples) }
+    };
+    mockModel.generateContent.mockResolvedValue(aiResponse);
+  
+    const result = await moreContexts('call it a day', currentTranslations);
+  
+    expect(mockAIClient.getGenerativeModel).toHaveBeenCalledWith({
+      model: 'gemini-2.0-flash',
+      generationConfig: expect.objectContaining({ responseSchema: moreContextsSchema }),
+    });
+    expect(mockModel.generateContent).toHaveBeenCalled();
+    expect(result).toEqual(fakeNewExamples);
+  });
+
+  it('throws error on Gemini API failure', async () => {
+    const currentTranslations = [
+      {
+        translation: "Basta per oggi",
+        examplePhraseSourceLanguage: "It's getting late, let's call it a day.",
+        examplePhraseTargetLanguage: "Si sta facendo tardi, basta per oggi."
+      },
+      {
+        translation: "Basta così",
+        examplePhraseSourceLanguage: "I'm tired, let's call it a day.",
+        examplePhraseTargetLanguage: "Sono stanco, basta così."
+      }
+    ];
+  
+    mockModel.generateContent.mockRejectedValue(new Error('AI fail'));
+  
+    await expect(
+      moreContexts('test', currentTranslations)
+    ).rejects.toThrow('Error calling Gemini API: AI fail');
   });
 });
