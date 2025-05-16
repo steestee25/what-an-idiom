@@ -93,3 +93,18 @@ describe('Login tests (local Appium)', function() {
 ```
 
 ---
+### Conclusion
+
+At the current stage, fully automating system testing with mocked server responses for our React Native application presents several limitations and can only be partially achieved under specific conditions.
+
+* **Using Detox** is not feasible within our CI/CD pipeline due to the complexity of setting up and maintaining emulators in that environment. 
+
+* **Using Appium locally** allows for automating tests which interacts with the real server; however, the key requirement — mocking server responses — relies on the `appium-interceptor-plugin`, which does not work correctly. It also requires several plugins and installing certificates on the test devices. While this is manageable on local devices, it is **not possible on BrowserStack**, due to their platform restrictions.
+
+
+In summary:
+
+* **Locally**, automation and mocking are possible *to an extent*, but only without mocking server responses.
+* **In the cloud (BrowserStack)** is **not possible**, due platform limitations (cannot install several plugins and certificates on emulators and real physical devices).
+
+Therefore, **mocked end-to-end system testing is not fully feasible in our current infrastructure**. It could only be pursued in a limited local setup with several compromises and manual configurations. 
