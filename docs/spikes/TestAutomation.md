@@ -2,7 +2,7 @@
 
 ### Exploration phase
 
-To explore the possibility of automating system tests and mocking server responses, we began by reviewing the [React Native Documentation](https://reactnative.dev/docs/testing-overview#links), which generally recommends the following testing tools:
+To explore the possibility of automating system tests and mocking server responses, the process began by reviewing the [React Native Documentation](https://reactnative.dev/docs/testing-overview#links), which generally recommends the following testing tools:
 
 * Jest
 * Detox
@@ -13,21 +13,21 @@ To explore the possibility of automating system tests and mocking server respons
 
 #### Challenges of using Detox
 
-Our initial consideration was **Detox** due to its strong support for end-to-end testing.
-However, Detox required setting up an emulator on the CI/CD pipeline and based on their documentation and [available tutorials](https://medium.com/wix-engineering/how-to-execute-android-ui-tests-on-ci-and-stay-alive-eb9089d88c1f), the setup process proved to be both complex and not feasible for our current needs.
+**Detox** was initially considered due to its strong support for end-to-end testing.
+However, it required setting up an emulator on the CI/CD pipeline and based on documentation provided by Detox developers and [available tutorials](https://medium.com/wix-engineering/how-to-execute-android-ui-tests-on-ci-and-stay-alive-eb9089d88c1f), the setup process proved to be both complex and not feasible given the current needs of this project.
 
 ### BrowserStack
 
-Before exploring other testing tools, we prioritized identifying a testing platform that supports execution on both emulators and real physical devices. After evaluating multiple options, we selected **BrowserStack**, which provides extensive device coverage.
-To streamline tool compatibility, we then cross-referenced BrowserStack’s supported frameworks. During this process, we identified that **Maestro** was not currently supported by BrowserStack. Consequently, we proceeded with **Appium**, given its potential to fulfill our testing and mocking requirements
+Before exploring other testing tools, the priority was to identify a testing platform that supports execution on both emulators and real physical devices. After evaluating multiple options, **BrowserStack** was chosen for its broad device coverage.
+To streamline tool compatibility, BrowserStack’s list of supported frameworks was reviewed. During this process, it was found that **Maestro** was not currently supported by BrowserStack. Consequently, **Appium** was selected for its ability to fulfill the project's testing and mocking requirements.
 
 ### Appium
 
 #### Challenges of using Appium
-* While Appium functioned reliably in our local development environment which effectively interacts with the real server, we encountered critical issues when attempting to implement response mocking (which is the core functionality we required) via the [appium-interceptor-plugin](https://github.com/AppiumTestDistribution/appium-interceptor-plugin) — a plugin essential for intercepting and modifying network responses during test execution. Unfortunately, the plugin failed to operate correctly and therefore we would have been required to continue using the actual server rather than a mocked version, which would have made the solution unreliable.
+* While Appium functioned reliably in the local development environment which effectively interacts with the real server, critical issues arose when attempting to implement response mocking (which is the core functionality required) via the [appium-interceptor-plugin](https://github.com/AppiumTestDistribution/appium-interceptor-plugin) — a plugin essential for intercepting and modifying network responses during test execution. Unfortunately, the plugin failed to operate correctly and therefore test would have been forced to rely on the actual server rather than a mocked version, which would have made the solution unreliable.
 
+* Moreover, Appium's local setup involved a series of additional dependencies, including the installation several plugins and the installation of [certificates](https://github.com/AppiumTestDistribution/appium-interceptor-plugin/blob/master/docs/certificate-installation.md) on test devices. These certificates could not be installed on BrowserStack's emulated or physical devices, further complicating the testing process.
 
-* Moreover, Appium's local setup involved a series of additional dependencies, including the installation  several plugins and the installation of [certificates](https://github.com/AppiumTestDistribution/appium-interceptor-plugin/blob/master/docs/certificate-installation.md) on test devices. These certificates could not be installed on BrowserStack's emulated or physical devices, further complicating the testing process.
 
 #### Working local Appium tests (with the real server)
 ```
@@ -92,12 +92,28 @@ describe('Login tests (local Appium)', function() {
 });
 ```
 
+The included **Appium test code** demonstrates the current extent to which automated system testing can be executed locally, even in the absence of network response mocking.
+
+This example serves the following purposes:
+
+1. **Validation of Local Functionality**:
+   The code confirms that Appium is capable of executing basic UI and functional tests against a live server in a local development environment. It verifies that a test session can be initiated successfully, the application can be launched on a device, and both static UI elements and dynamic server responses can be validated.
+
+2. **Illustration of Limitations Without Mocking**:
+   Although the test suite executes correctly, it depends on live server responses. This exposes the tests to external variability such as network latency, server downtime, and data inconsistency—factors that diminish the reliability and determinism expected in automated system tests.
+
+3. **Contextualization of the appium-interceptor-plugin Requirement**:
+   The test cases highlight the critical role of the `appium-interceptor-plugin`, which was intended to simulate and intercept network responses. Due to the plugin's failure in the current setup, response mocking could not be incorporated.
+
+In summary, the code serves as a practical reference point representing the maximum achievable test automation under the current constraints. It provides insight into both the current capabilities and the specific technical gaps that prevent the full implementation of end-to-end system testing with mocked server responses.
+
 ---
+
 ### Conclusion
 
-At the current stage, fully automating system testing with mocked server responses for our React Native application presents several limitations and can only be partially achieved under specific conditions.
+At the current stage, fully automating system testing with mocked server responses for the React Native application presents several limitations and can only be partially achieved under specific conditions.
 
-* **Using Detox** is not feasible within our CI/CD pipeline due to the complexity of setting up and maintaining emulators in that environment. 
+* **Using Detox** is not feasible within the CI/CD pipeline due to the complexity of setting up and maintaining emulators in that environment. 
 
 * **Using Appium locally** allows for automating tests which interacts with the real server; however, the key requirement — mocking server responses — relies on the `appium-interceptor-plugin`, which does not work correctly. It also requires several plugins and installing certificates on the test devices. While this is manageable on local devices, it is **not possible on BrowserStack**, due to their platform restrictions.
 
@@ -107,4 +123,5 @@ In summary:
 * **Locally**, automation and mocking are possible *to an extent*, but only without mocking server responses.
 * **In the cloud (BrowserStack)** is **not possible**, due platform limitations (cannot install several plugins and certificates on emulators and real physical devices).
 
-Therefore, **mocked end-to-end system testing is not fully feasible in our current infrastructure**. It could only be pursued in a limited local setup with several compromises and manual configurations. 
+Therefore, **mocked end-to-end system testing is not fully feasible with the current infrastructure**. It could only be pursued in a limited local setup with several compromises and manual configurations. 
+
