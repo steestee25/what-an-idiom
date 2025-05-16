@@ -14,7 +14,7 @@ To explore the possibility of automating system tests and mocking server respons
 #### Challenges of using Detox
 
 **Detox** was initially considered due to its strong support for end-to-end testing.
-However, it required setting up an emulator on the CI/CD pipeline and based on documentation provided by Detox developers and [available tutorials](https://medium.com/wix-engineering/how-to-execute-android-ui-tests-on-ci-and-stay-alive-eb9089d88c1f), the setup process proved to be both complex and not feasible given the current needs of this project.
+However, it **required setting up an emulator on the CI/CD pipeline** and based on documentation provided by Detox developers and [available tutorials](https://medium.com/wix-engineering/how-to-execute-android-ui-tests-on-ci-and-stay-alive-eb9089d88c1f), the setup process proved to be both complex and not feasible given the current needs of this project.
 
 ### BrowserStack
 
@@ -24,9 +24,9 @@ To streamline tool compatibility, BrowserStack’s list of supported frameworks 
 ### Appium
 
 #### Challenges of using Appium
-* While Appium functioned reliably in the local development environment which effectively interacts with the real server, critical issues arose when attempting to implement response mocking (which is the core functionality required) via the [appium-interceptor-plugin](https://github.com/AppiumTestDistribution/appium-interceptor-plugin) — a plugin essential for intercepting and modifying network responses during test execution. Unfortunately, the plugin failed to operate correctly and therefore test would have been forced to rely on the actual server rather than a mocked version, which would have made the solution unreliable.
+* While Appium functioned reliably in the local development environment which effectively interacts with the real server, critical issues arose when attempting to implement response mocking (which is the core functionality required) via the [appium-interceptor-plugin](https://github.com/AppiumTestDistribution/appium-interceptor-plugin) — a plugin essential for intercepting and modifying network responses during test execution. Unfortunately, the plugin failed to operate correctly and therefore **test would have been forced to rely on the actual server rather than a mocked version**, which would have made the solution unreliable.
 
-* Moreover, Appium's local setup involved a series of additional dependencies, including the installation several plugins and the installation of [certificates](https://github.com/AppiumTestDistribution/appium-interceptor-plugin/blob/master/docs/certificate-installation.md) on test devices. These certificates could not be installed on BrowserStack's emulated or physical devices, further complicating the testing process.
+* Moreover, Appium's local setup involved a **series of additional dependencies**, including the installation several plugins and the installation of [certificates](https://github.com/AppiumTestDistribution/appium-interceptor-plugin/blob/master/docs/certificate-installation.md) on test devices. These certificates could not be installed on BrowserStack's emulated or physical devices, further complicating the testing process.
 
 
 #### Working local Appium tests (with the real server)
@@ -96,16 +96,16 @@ The included **Appium test code** demonstrates the current extent to which autom
 
 This example serves the following purposes:
 
-1. **Validation of Local Functionality**:
+1. **Validation of local functionality**:
    The code confirms that Appium is capable of executing basic UI and functional tests against a live server in a local development environment. It verifies that a test session can be initiated successfully, the application can be launched on a device, and both static UI elements and dynamic server responses can be validated.
 
-2. **Illustration of Limitations Without Mocking**:
-   Although the test suite executes correctly, it depends on live server responses. This exposes the tests to external variability such as network latency, server downtime, and data inconsistency—factors that diminish the reliability and determinism expected in automated system tests.
+2. **Illustration of lmitations without mocking**:
+   Although the test suite executes correctly, it **depends on live server responses**. This **exposes the tests to external variability** such as network latency, server downtime, ... — factors that diminish the reliability and determinism expected in automated system tests.
 
-3. **Contextualization of the appium-interceptor-plugin Requirement**:
+3. **Contextualization of the appium-interceptor-plugin requirement**:
    The test cases highlight the critical role of the `appium-interceptor-plugin`, which was intended to simulate and intercept network responses. Due to the plugin's failure in the current setup, response mocking could not be incorporated.
 
-In summary, the code serves as a practical reference point representing the maximum achievable test automation under the current constraints. It provides insight into both the current capabilities and the specific technical gaps that prevent the full implementation of end-to-end system testing with mocked server responses.
+In summary, the code serves as a practical reference point representing the **maximum achievable test automation under the current constraints**. It provides insight into both the current capabilities and the specific technical gaps that prevent the full implementation of end-to-end system testing with mocked server responses.
 
 ---
 
