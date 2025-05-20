@@ -4,7 +4,9 @@ import IdiomDetail from '../app/(tabs)/home/idiomDetail';
 import { useAuth } from '@clerk/clerk-expo';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { fetchTranslation, fetchMoreContexts } from '../api/home/translation';
+import { addIdiomVocabulary } from '../api/home/vocabulary';
 import { Provider as PaperProvider } from 'react-native-paper';
+import { COLORS } from '@/constants/theme';
 
 const renderWithProviders = (ui: React.ReactElement) => {
     return render(<PaperProvider>{ui}</PaperProvider>);
@@ -14,6 +16,7 @@ const renderWithProviders = (ui: React.ReactElement) => {
 jest.mock('@clerk/clerk-expo');
 jest.mock('@react-navigation/native');
 jest.mock('../api/home/translation');
+jest.mock('../api/home/vocabulary');
 jest.mock('expo-font', () => ({
     ...jest.requireActual('expo-font'),
     isLoaded: jest.fn().mockReturnValue(true),
@@ -25,6 +28,7 @@ const mockedUseRoute = useRoute as jest.Mock;
 const mockedUseNavigation = useNavigation as jest.Mock;
 const mockedFetchTranslation = fetchTranslation as jest.Mock;
 const mockedFetchMoreContexts = fetchMoreContexts as jest.Mock;
+const mockedAddIdiomVocabulary = addIdiomVocabulary as jest.Mock;
 
 describe('IdiomDetail', () => {
     beforeEach(() => {
@@ -112,6 +116,36 @@ describe('IdiomDetail', () => {
             expect(queryByText("I'm tired, let's call it a day.")).toBeTruthy();
         });
     });
+
+    it('toggles favorite state when star icon is pressed', async () => {
+        mockedFetchTranslation.mockResolvedValue({
+            isIdiom: true,
+            isOffensive: false,
+            isIdiomVerified: true,
+            translations: [],
+        });
+    
+        mockedAddIdiomVocabulary.mockResolvedValue({ favorite: true });
+    
+        const { getByTestId, queryByTestId } = renderWithProviders(<IdiomDetail />);
+    
+        await waitFor(() => {
+            expect(getByTestId('favorite-icon')).toBeTruthy();
+        });
+    
+        const iconBefore = getByTestId('favorite-icon');
+        expect(iconBefore.props.style[0].color).toBe(COLORS.secondary);
+    
+        fireEvent.press(getByTestId('favorite-icon'));
+    
+        expect(getByTestId('favorite-spinner')).toBeTruthy();
+    
+        await waitFor(() => {
+            const iconAfter = getByTestId('favorite-icon');
+            expect(iconAfter.props.style[0].color).toBe(COLORS.lightBulb);
+            expect(queryByTestId('favorite-spinner')).toBeNull();
+        });
+    });          
 
     it('renders ErrorView for invalid idiom', async () => {
         // Mock fetchTranslation response for an invalid idiom
