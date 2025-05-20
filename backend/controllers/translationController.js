@@ -1,3 +1,4 @@
+const { users } = require('@clerk/clerk-sdk-node');
 const translationService = require("../services/translationService");
 
 const translateIdiom = async (req, res) => {
@@ -7,7 +8,11 @@ const translateIdiom = async (req, res) => {
             return res.status(400).json({ error: "Missing idiom parameter" });
         }
 
-        const translations = await translationService.translate(idiom);
+        const { userId } = req.auth;
+        const user = await users.getUser(userId);
+        const userEmail = user.emailAddresses[0].emailAddress;
+
+        const translations = await translationService.translate(idiom, userEmail);
         res.json(translations);
     } catch (error) {
         res.status(500).json({ error: error.message });
