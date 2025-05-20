@@ -1,4 +1,5 @@
 const neo4j = require('neo4j-driver');
+const userQueries = require("../queries/userQueries");
 
 const URI = process.env.NEO4J_URI;
 const USER = process.env.NEO4J_USERNAME;
@@ -16,11 +17,9 @@ function getDriver() {
 const createUser = async (userEmail) => {
   const session = getDriver().session();
   try {
-    const result = await session.run(`MATCH (u:User {email: "${userEmail}"}) RETURN u`);
+    const result = await session.run(userQueries.checkUserExistence, { userEmail: userEmail });
     if (result.records.length === 0) {
-      let query = `CREATE (u:User {email: "${userEmail}", admin: false})`;
-      query += `\nCREATE (u)-[:HAS_VOCABULARY]->(:Vocabulary)`;
-      await session.run(query);
+      await session.run(userQueries.createUserAndVocabulary, { userEmail: userEmail });
     }
   } catch (error) {
     throw error;
@@ -30,5 +29,5 @@ const createUser = async (userEmail) => {
 };
 
 module.exports = { 
-  createUser,
+  createUser, 
 };
