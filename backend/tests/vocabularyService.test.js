@@ -132,4 +132,28 @@ describe('vocabularyService.addIdiomVocabulary', () => {
     );
     expect(result).toBe(false);
   });
+
+  it('should unfavorite idiom for admin user when already favorite', async () => {
+    mockSession.run
+      .mockResolvedValueOnce({ records: [{}] }) // already favorite
+      .mockResolvedValueOnce({});              // removeFavoriteIdiomAdmin
+
+    const result = await vocabularyService.addIdiomVocabulary(idiomObj, 'admin@example.com');
+
+    expect(mockSession.run).toHaveBeenNthCalledWith(
+      2,
+      vocabularyQueries.removeFavoriteIdiomAdmin,
+      { idiom: idiomObj.idiom, sourceLanguage: idiomObj.sourceLanguage }
+    );
+    expect(result).toBe(false);
+  });
+
+  it('should close session and propagate errors', async () => {
+    mockSession.run.mockRejectedValue(new Error('Neo4j down'));
+    await expect(
+      vocabularyService.addIdiomVocabulary(idiomObj, 'user@example.com')
+    ).rejects.toThrow('Neo4j down');
+
+    expect(mockSession.close).toHaveBeenCalled();
+  });
 });
