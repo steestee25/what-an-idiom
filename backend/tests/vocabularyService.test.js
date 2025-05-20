@@ -99,4 +99,37 @@ describe('vocabularyService.addIdiomVocabulary', () => {
     expect(mockSession.run).toHaveBeenNthCalledWith(4, userQuery);
     expect(result).toBe(true);
   });
+
+  it('should unfavorite idiom for non-admin user from verified vocabulary when already favorite', async () => {
+    mockSession.run
+      .mockResolvedValueOnce({ records: [{}] }) // already favorite
+      // userEmail !== ADMIN
+      .mockResolvedValueOnce({ records: [{}] }) // checkIfIdiomInVerifiedVocabulary
+      .mockResolvedValueOnce({});              // removeFavoriteIdiomUserFromVerifiedVocabulary
+
+    const result = await vocabularyService.addIdiomVocabulary(idiomObj, 'user@example.com');
+
+    expect(mockSession.run).toHaveBeenNthCalledWith(
+      3,
+      vocabularyQueries.removeFavoriteIdiomUserFromVerifiedVocabulary,
+      { userEmail: 'user@example.com', idiom: idiomObj.idiom, sourceLanguage: idiomObj.sourceLanguage }
+    );
+    expect(result).toBe(false);
+  });
+
+  it('should unfavorite idiom for non-admin user when no verified', async () => {
+    mockSession.run
+      .mockResolvedValueOnce({ records: [{}] }) // favorite
+      .mockResolvedValueOnce({ records: [] })   // no verified
+      .mockResolvedValueOnce({});              // removeFavoriteIdiomUser
+
+    const result = await vocabularyService.addIdiomVocabulary(idiomObj, 'user@example.com');
+
+    expect(mockSession.run).toHaveBeenNthCalledWith(
+      3,
+      vocabularyQueries.removeFavoriteIdiomUser,
+      { userEmail: 'user@example.com', idiom: idiomObj.idiom, sourceLanguage: idiomObj.sourceLanguage }
+    );
+    expect(result).toBe(false);
+  });
 });
