@@ -57,4 +57,46 @@ describe('vocabularyService.addIdiomVocabulary', () => {
     expect(mockSession.close).toHaveBeenCalled();
     expect(result).toBe(true);
   });
+
+  it('should favorite idiom for user from verified vocabulary when not favorite', async () => {
+    mockSession.run
+      .mockResolvedValueOnce({ records: [] })   // no favorite
+      .mockResolvedValueOnce({ records: [] })   // checkIfUserIsAdmin -> not admin
+      .mockResolvedValueOnce({ records: [{}] })// checkIfIdiomInVerifiedVocabulary
+      .mockResolvedValueOnce({});              // setFavoriteIdiomUserFromVerifiedVocabulary
+
+    const result = await vocabularyService.addIdiomVocabulary(idiomObj, 'user@example.com');
+
+    expect(mockSession.run).toHaveBeenNthCalledWith(
+      3,
+      vocabularyQueries.checkIfIdiomInVerifiedVocabulary,
+      { idiom: idiomObj.idiom, sourceLanguage: idiomObj.sourceLanguage }
+    );
+    expect(mockSession.run).toHaveBeenNthCalledWith(
+      4,
+      vocabularyQueries.setFavoriteIdiomUserFromVerifiedVocabulary,
+      { userEmail: 'user@example.com', idiom: idiomObj.idiom, sourceLanguage: idiomObj.sourceLanguage }
+    );
+    expect(result).toBe(true);
+  });
+
+  it('should favorite idiom for user with new vocabulary when not verified', async () => {
+    mockSession.run
+      .mockResolvedValueOnce({ records: [] })   // no favorite
+      .mockResolvedValueOnce({ records: [] })   // checkIfUserIsAdmin -> not admin
+      .mockResolvedValueOnce({ records: [] })   // checkIfIdiomInVerifiedVocabulary -> not verified
+      .mockResolvedValueOnce({});              // setFavoriteIdiomUser
+
+    const result = await vocabularyService.addIdiomVocabulary(idiomObj, 'user@example.com');
+
+    const userQuery = vocabularyQueries.setFavoriteIdiomUser(
+      'user@example.com',
+      idiomObj.idiom,
+      idiomObj.sourceLanguage,
+      idiomObj.targetLanguage,
+      idiomObj.translations
+    );
+    expect(mockSession.run).toHaveBeenNthCalledWith(4, userQuery);
+    expect(result).toBe(true);
+  });
 });
