@@ -21,6 +21,7 @@ import ErrorView from './error';
 import { Translation } from '@/types';
 
 import { fetchMoreContexts, fetchTranslation } from '../../../api/home/translation';
+import { addIdiomVocabulary } from '../../../api/home/vocabulary';
 
 /**
  * @function IdiomDetail
@@ -31,6 +32,7 @@ import { fetchMoreContexts, fetchTranslation } from '../../../api/home/translati
  * - Retrieves the idiom and checks for authentication using Clerk.
  * - Fetches idiom translations and context phrases from the backend.
  * - Allows to fetch more context phrases from the backend.
+ * - Allows to mark an idiom as favorite
  * - Displays validation and verified status via UI chips.
  * - Renders error screen if idiom is invalid.
  *
@@ -46,27 +48,12 @@ export default function IdiomDetail() {
   const [additionalContexts, setAdditionalContexts] = useState<Translation[]>([]);
   const [isValidIdiom, setIsValidIdiom] = useState<boolean>(true);
   const [isVerifiedIdiom, setIsVerifiedIdiom] = useState<boolean>(true);
+  const [isFavorite, setIsFavorite] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [isLoadingMoreContexts, setIsLoadingMoreContexts] = useState(false);
+  const [isUpdatingFavorite, setIsUpdatingFavorite] = useState(false);
   const { isLoaded, isSignedIn, getToken } = useAuth();
   const [snackbarVisible, setSnackbarVisible] = useState(false);
-
-  const handleSubmit = async () => {
-    setIsLoadingMoreContexts(true); // Show loading indicator
-    try {
-      const context = {
-        idiom: normalizedIdiom,
-        currentTranslations: translations,
-      };
-      const token = await getToken();
-      const response = await fetchMoreContexts(JSON.stringify(context), token);
-      setAdditionalContexts(response);
-    } catch (error) {
-      console.error("Error fetching more contexts:", error);
-    } finally {
-      setIsLoadingMoreContexts(false); // Hide loading indicator
-    }
-  };
 
   /**
    * @description
@@ -90,6 +77,7 @@ export default function IdiomDetail() {
           }
 
           setIsVerifiedIdiom(jsonData.isIdiomVerified);
+          setIsFavorite(jsonData.favorite);
         }
       } catch (error: any) {
         setSnackbarVisible(true)
@@ -113,6 +101,42 @@ export default function IdiomDetail() {
 
   const handleBackPress = () => {
     navigation.goBack();
+  };
+
+  const handleSubmitContex = async () => {
+    setIsLoadingMoreContexts(true); // Show loading indicator
+    try {
+      const context = {
+        idiom: normalizedIdiom,
+        currentTranslations: translations,
+      };
+      const token = await getToken();
+      const response = await fetchMoreContexts(JSON.stringify(context), token);
+      setAdditionalContexts(response);
+    } catch (error) {
+      console.error("Error fetching more contexts:", error);
+    } finally {
+      setIsLoadingMoreContexts(false); // Hide loading indicator
+    }
+  };
+
+  const handleSubmitFavorite = async () => {
+    try {
+      setIsUpdatingFavorite(true);
+      const context = {
+        idiom: normalizedIdiom,
+        sourceLanguage: "eng",
+        targetLanguage: "ita",
+        translations: translations,
+      };
+      const token = await getToken();
+      const response = await addIdiomVocabulary(JSON.stringify(context), token);
+      setIsFavorite(response.favorite);
+    } catch (error) {
+      console.error("Error setting favorite idiom:", error);
+    } finally {
+      setIsUpdatingFavorite(false);
+    }
   };
 
   {/*Render the verified chip if the idiom is verified*/ }
@@ -151,16 +175,22 @@ export default function IdiomDetail() {
                 />
               )}
             />
-            <Appbar.Action
-              icon={({ size, color }) => (
-                <AntDesign
-                  name="staro"
-                  size={24}
-                  color={COLORS.secondary}
-                  style={{ top: -1 }}
-                />
-              )}
-            />
+            {isUpdatingFavorite ? (
+              <ActivityIndicator testID="favorite-spinner" size="small" color={COLORS.myGrey} />
+                ) : (
+                  <Appbar.Action
+                    icon={({ size, color }) => (
+                      <AntDesign
+                        testID="favorite-icon"
+                        name={isFavorite ? "star" : "staro"}
+                        size={24}
+                        color={isFavorite ? COLORS.lightBulb : COLORS.secondary}
+                        style={{ top: -1 }}
+                      />
+                    )}
+                    onPress={() => handleSubmitFavorite()}
+                  />
+            )}
             <Appbar.Action
               icon={({ size, color }) => (
                 <MaterialCommunityIcons
@@ -307,7 +337,7 @@ export default function IdiomDetail() {
                     mode="contained"
                     buttonColor={COLORS.primary}
                     labelStyle={{ fontFamily: 'ABeeZee-Medium' }}
-                    onPress={handleSubmit}
+                    onPress={handleSubmitContex}
                     disabled={isLoadingMoreContexts} // Disable button while loading
                   >
                     {isLoadingMoreContexts ? (

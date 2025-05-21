@@ -1,7 +1,9 @@
+// Import necessary modules
 const { createUser } = require('../controllers/userController');
 const { createUser: mockCreateUser } = require('../services/userService');
 const { users } = require('@clerk/clerk-sdk-node');
 
+// Mock the service and external dependency
 jest.mock('../services/userService');
 jest.mock('@clerk/clerk-sdk-node', () => ({
   users: {

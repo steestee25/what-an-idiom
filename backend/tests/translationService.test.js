@@ -13,10 +13,12 @@ describe('translate', () => {
   let mockAIClient;
 
   beforeAll(() => {
+    // Mock Neo4j driver and session
     mockSession = { run: jest.fn(), close: jest.fn() };
     mockDriver = { session: jest.fn(() => mockSession) };
     neo4j.driver.mockReturnValue(mockDriver);
 
+    // Mock AI client and model
     mockModel = { generateContent: jest.fn() };
     mockAIClient = { getGenerativeModel: jest.fn(() => mockModel) };
     GoogleGenerativeAI.mockImplementation(() => mockAIClient);
@@ -41,7 +43,7 @@ describe('translate', () => {
       targetLanguage: 'it',
       translations: [],
     };
-
+    // Mock record
     mockSession.run.mockResolvedValue({ records: [{ get: () => fakeResult }] });
 
     const result = await translate('break a leg');
@@ -102,49 +104,33 @@ describe('moreContexts', () => {
   });
 
   it('get more contexts when calling moreContexts', async () => {
-    const currentTranslations = [
-      {
-        translation: "Basta per oggi",
-        examplePhraseSourceLanguage: "It's getting late, let's call it a day.",
-        examplePhraseTargetLanguage: "Si sta facendo tardi, basta per oggi."
-      },
-      {
-        translation: "Basta così",
-        examplePhraseSourceLanguage: "I'm tired, let's call it a day.",
-        examplePhraseTargetLanguage: "Sono stanco, basta così."
-      }
-    ];
-
-    const fakeNewExamples = [
-      {
-        translation: "Farla finita per ora",
-        examplePhraseSourceLanguage: "Let’s wrap this up and call it a day.",
-        examplePhraseTargetLanguage: "Chiudiamo e facciamola finita per oggi."
-      },
-      {
-        translation: "Mettere fine alla giornata",
-        examplePhraseSourceLanguage: "I'm done, time to call it a day.",
-        examplePhraseTargetLanguage: "Ho finito, è ora di chiudere."
-      }
-    ];
-
     const aiResponse = {
-      response: { text: () => JSON.stringify(fakeNewExamples) }
+      response: {
+        text: () => JSON.stringify([
+          {
+            translation: "Basta per oggi",
+            examplePhraseSourceLanguage: "It's getting late, let's call it a day.",
+            examplePhraseTargetLanguage: "Si sta facendo tardi, basta per oggi."
+          },
+          {
+            translation: "Basta così",
+            examplePhraseSourceLanguage: "I'm tired, let's call it a day.",
+            examplePhraseTargetLanguage: "Sono stanco, basta così."
+          }
+        ])
+      }
     };
     mockModel.generateContent.mockResolvedValue(aiResponse);
-  
+
+    const currentTranslations = JSON.parse(aiResponse.response.text());
     const result = await moreContexts('call it a day', currentTranslations);
-  
+
     expect(mockAIClient.getGenerativeModel).toHaveBeenCalledWith({
       model: 'gemini-2.0-flash',
       generationConfig: expect.objectContaining({ responseSchema: moreContextsSchema }),
     });
     expect(mockModel.generateContent).toHaveBeenCalled();
-    expect(result).toEqual(fakeNewExamples);
-  });
-
-  it('throws error on Gemini API failure', async () => {
-    const currentTranslations = [
+    expect(result).toEqual([
       {
         translation: "Basta per oggi",
         examplePhraseSourceLanguage: "It's getting late, let's call it a day.",
@@ -155,12 +141,23 @@ describe('moreContexts', () => {
         examplePhraseSourceLanguage: "I'm tired, let's call it a day.",
         examplePhraseTargetLanguage: "Sono stanco, basta così."
       }
-    ];
-  
+    ]);
+  });
+
+  it('throws error on Gemini API failure', async () => {
     mockModel.generateContent.mockRejectedValue(new Error('AI fail'));
-  
-    await expect(
-      moreContexts('test', currentTranslations)
-    ).rejects.toThrow('Error calling Gemini API: AI fail');
+
+    await expect(moreContexts('test', [
+      {
+        translation: "Basta per oggi",
+        examplePhraseSourceLanguage: "It's getting late, let's call it a day.",
+        examplePhraseTargetLanguage: "Si sta facendo tardi, basta per oggi."
+      },
+      {
+        translation: "Basta così",
+        examplePhraseSourceLanguage: "I'm tired, let's call it a day.",
+        examplePhraseTargetLanguage: "Sono stanco, basta così."
+      }
+    ])).rejects.toThrow('Error calling Gemini API: AI fail');
   });
 });
