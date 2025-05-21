@@ -17,9 +17,9 @@ function getDriver() {
 const createUser = async (userEmail) => {
   const session = getDriver().session();
   try {
-    const result = await session.run(userQueries.checkUserExistence, { userEmail: userEmail });
+    const result = await session.run(userQueries.checkUserExistence, { userEmail });
     if (result.records.length === 0) {
-      await session.run(userQueries.createUserAndVocabulary, { userEmail: userEmail });
+      await session.run(userQueries.createUserAndVocabulary, { userEmail });
     }
   } catch (error) {
     throw error;

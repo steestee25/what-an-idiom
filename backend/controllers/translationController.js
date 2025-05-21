@@ -22,7 +22,7 @@ const translateIdiom = async (req, res) => {
 const moreContexts = async (req, res) => {
     try {
         const { idiom, currentTranslations } = req.body;
-        if (!idiom || !currentTranslations) {
+        if (!(idiom && currentTranslations)) {
             return res.status(400).json({ error: "Missing body data" });
         }
 
