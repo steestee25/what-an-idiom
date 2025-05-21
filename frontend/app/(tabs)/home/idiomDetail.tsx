@@ -151,30 +151,50 @@ export default function IdiomDetail() {
     return null;
   };
 
+  const BackButton = React.memo(() => (
+    <Appbar.Action
+      testID="back-button"
+      icon={({ size, color }) => (
+        <AntDesign name="arrowleft" size={24} color={COLORS.secondary} />
+      )}
+      onPress={handleBackPress}
+    />
+  ));
+
+  const RestoreButton = React.memo(() => (
+    <Appbar.Action
+      icon={({ size, color }) => (
+        <MaterialCommunityIcons
+          name="restore"
+          size={25}
+          color={COLORS.secondary}
+        />
+      )}
+    />
+  ));
+
+  const BookmarkButton = React.memo(() => (
+    <Appbar.Action
+      icon={({ size, color }) => (
+        <MaterialCommunityIcons
+          name="bookmark-box-multiple-outline"
+          size={24}
+          color={COLORS.secondary}
+        />
+      )}
+    />
+  ));
+
   return (
     <>
       {/* AppBar header component */}
       <Appbar.Header style={{ backgroundColor: COLORS.lighter }}>
-        <Appbar.Action
-          testID="back-button"
-          icon={({ size, color }) => (
-            <AntDesign name="arrowleft" size={24} color={COLORS.secondary} />
-          )}
-          onPress={handleBackPress}
-        />
+        <BackButton />
         <Appbar.Content title="" />
 
         {isValidIdiom && (
           <>
-            <Appbar.Action
-              icon={({ size, color }) => (
-                <MaterialCommunityIcons
-                  name="restore"
-                  size={25}
-                  color={COLORS.secondary}
-                />
-              )}
-            />
+            <RestoreButton />
             {isUpdatingFavorite ? (
               <ActivityIndicator testID="favorite-spinner" size="small" color={COLORS.myGrey} />
                 ) : (
@@ -191,15 +211,7 @@ export default function IdiomDetail() {
                     onPress={() => handleSubmitFavorite()}
                   />
             )}
-            <Appbar.Action
-              icon={({ size, color }) => (
-                <MaterialCommunityIcons
-                  name="bookmark-box-multiple-outline"
-                  size={24}
-                  color={COLORS.secondary}
-                />
-              )}
-            />
+            <BookmarkButton />
           </>
         )}
       </Appbar.Header>
