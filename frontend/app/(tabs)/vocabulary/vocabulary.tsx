@@ -8,7 +8,6 @@ import React, { useEffect, useState } from 'react';
 import { View, ScrollView, StyleSheet, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { Appbar, Text, Card, Checkbox, IconButton, Button, Chip } from 'react-native-paper';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { COLORS } from "@/constants/theme";
 import { styles } from '../../../styles/vocabulary/vocabulary.styles';
 
@@ -108,8 +107,15 @@ export default function Vocabulary() {
           labelStyle={{ fontFamily: 'ABeeZee-Medium' }}
           style={styles.loadAllButton}
           onPress={() => { }}
-          icon="magnify"
           contentStyle={{ flexDirection: 'row-reverse' }}
+          icon={({ size, color }) => (
+            <FontAwesome6
+              name="arrow-right"
+              size={size}
+              color={color}
+           
+            />
+          )}
         >
           Load all
         </Button>
