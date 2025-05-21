@@ -195,22 +195,24 @@ export default function IdiomDetail() {
         {isValidIdiom && (
           <>
             <RestoreButton />
-            {isUpdatingFavorite ? (
-              <ActivityIndicator testID="favorite-spinner" size="small" color={COLORS.myGrey} />
-                ) : (
-                  <Appbar.Action
-                    icon={({ size, color }) => (
-                      <AntDesign
-                        testID="favorite-icon"
-                        name={isFavorite ? "star" : "staro"}
-                        size={24}
-                        color={isFavorite ? COLORS.lightBulb : COLORS.secondary}
-                        style={{ top: -1 }}
-                      />
-                    )}
-                    onPress={() => handleSubmitFavorite()}
-                  />
-            )}
+            <View style={{ width: 50, alignItems: 'center', justifyContent: 'center' }}>
+              {isUpdatingFavorite ? (
+                <ActivityIndicator testID="favorite-spinner" size="small" color={COLORS.myGrey} />
+                  ) : (
+                    <Appbar.Action
+                      icon={({ size, color }) => (
+                        <AntDesign
+                          testID="favorite-icon"
+                          name={isFavorite ? "star" : "staro"}
+                          size={24}
+                          color={isFavorite ? COLORS.lightBulb : COLORS.secondary}
+                          style={{ top: -1 }}
+                        />
+                      )}
+                      onPress={() => handleSubmitFavorite()}
+                    />
+              )}
+            </View>
             <BookmarkButton />
           </>
         )}
