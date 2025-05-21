@@ -33,7 +33,7 @@ const translate = async (idiom, userEmail) => {
   const session = getDriver().session();
   try {
     let cypherQuery = translationQueries.fetchTranslationFromUser;
-    let result = await session.run(cypherQuery, { userEmail: userEmail, idiom: trimmedIdiom });
+    let result = await session.run(cypherQuery, { userEmail, idiom: trimmedIdiom });
 
     if (result.records.length > 0) {
       const record = result.records[0];
