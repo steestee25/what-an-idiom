@@ -2,27 +2,19 @@ import * as React from 'react';
 import { BottomNavigation, Provider as PaperProvider, MD3LightTheme as DefaultTheme } from 'react-native-paper';
 import Feather from '@expo/vector-icons/Feather';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import Home from './home/home';
-import IdiomDetail from './home/idiomDetail';
-import VocabularyRoute from './vocabulary/vocabulary'; 
-import DiscoverRoute from './discover/discover'; 
-
-import theme from '../../constants/theme'; 
-
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-const HomeStack = createNativeStackNavigator();
+import Home from './home/home';
+import IdiomDetail from './home/idiomDetail';
+import VocabularyRoute from './vocabulary/vocabulary';
+import DiscoverRoute from './discover/discover';
+import AllIdioms from './vocabulary/allIdioms';
+import theme from '../../constants/theme';
 
-function HomeStackScreen() {
-  return (
-    <HomeStack.Navigator screenOptions={{ headerShown: false }}>
-      <HomeStack.Screen name="HomeScreen" component={Home} />
-      <HomeStack.Screen name="IdiomDetail" component={IdiomDetail} />
-    </HomeStack.Navigator>
-  );
-}
+const Stack = createNativeStackNavigator();
 
-export default function App() {
+// Bottom Tab Navigator Component
+function MainTabs({ navigation }) {
   const [index, setIndex] = React.useState(0);
   const [routes] = React.useState([
     { key: 'home', title: 'Home', icon: 'home' },
@@ -53,20 +45,29 @@ export default function App() {
   };
 
   const renderScene = BottomNavigation.SceneMap({
-    home: HomeStackScreen,
-    vocabulary: VocabularyRoute,
-    discover: DiscoverRoute,
+    home: () => <Home />,
+    vocabulary: () => <VocabularyRoute navigation={navigation} />,
+    discover: () => <DiscoverRoute />,
   });
 
   return (
-    <PaperProvider theme={theme}>
-      <BottomNavigation
-        navigationState={{ index, routes }}
-        onIndexChange={setIndex}
-        renderScene={renderScene}
-        renderIcon={renderIcon}
-      />
-    </PaperProvider>
+    <BottomNavigation
+      navigationState={{ index, routes }}
+      onIndexChange={setIndex}
+      renderScene={renderScene}
+      renderIcon={renderIcon}
+    />
   );
 }
 
+export default function App() {
+  return (
+    <PaperProvider theme={theme}>
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="MainTabs" component={MainTabs} />
+        <Stack.Screen name="IdiomDetail" component={IdiomDetail} />
+        <Stack.Screen name="AllIdioms" component={AllIdioms} />
+      </Stack.Navigator>
+    </PaperProvider>
+  );
+}
