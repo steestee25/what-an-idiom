@@ -22,6 +22,7 @@ import { Translation } from '@/types';
 
 import { fetchMoreContexts, fetchTranslation } from '../../../api/home/translation';
 import { addIdiomVocabulary } from '../../../api/home/vocabulary';
+import { Idiom } from '@/types/vocabulary/idiom';
 
 /**
  * @function IdiomDetail
@@ -41,7 +42,14 @@ import { addIdiomVocabulary } from '../../../api/home/vocabulary';
 export default function IdiomDetail() {
   const navigation = useNavigation();
   const route = useRoute();
-  const { idiom } = route.params as { idiom: string };
+
+  //const { idiom } = route.params as { idiom: string };
+  const { idiom, idiomIndex, source } = route.params as {
+    idiom: Idiom | string;
+    idiomIndex?: number;
+    source?: string;
+  };
+  const idiomText = typeof idiom === 'string' ? idiom : idiom.idiom;
 
   const [normalizedIdiom, setNormalizedIdiom] = useState<string>("");
   const [translations, setTranslations] = useState<Translation[]>([]);
@@ -63,9 +71,11 @@ export default function IdiomDetail() {
   useEffect(() => {
     const loadTranslation = async () => {
       try {
-        if (isLoaded && isSignedIn) {
-          const token = await getToken();
+        if (!isLoaded || !isSignedIn || !idiom) return;
 
+        const token = await getToken();
+
+        if (typeof idiom === 'string') {
           const jsonData = await fetchTranslation(idiom, token);
 
           if (jsonData.isIdiom && !jsonData.isOffensive) {
@@ -78,16 +88,24 @@ export default function IdiomDetail() {
 
           setIsVerifiedIdiom(jsonData.isIdiomVerified);
           setIsFavorite(jsonData.favorite);
+        } else {
+          // idiom was passed as full object (from vocabulary)
+          setNormalizedIdiom(idiom.idiom);
+          setTranslations(idiom.translations);
+          setIsValidIdiom(true);
+          setIsVerifiedIdiom(idiom.isIdiomVerified);
+          setIsFavorite(true); // You can pass the actual value too
         }
-      } catch (error: any) {
-        setSnackbarVisible(true)
+      } catch (error) {
+        setSnackbarVisible(true);
       } finally {
         setLoading(false);
       }
     };
 
     loadTranslation();
-  }, [isLoaded, isSignedIn]);
+  }, [isLoaded, isSignedIn, idiom]);
+
 
   if (loading) {
     return (
@@ -198,19 +216,19 @@ export default function IdiomDetail() {
             <View style={{ width: 50, alignItems: 'center', justifyContent: 'center' }}>
               {isUpdatingFavorite ? (
                 <ActivityIndicator testID="favorite-spinner" size="small" color={COLORS.myGrey} />
-                  ) : (
-                    <Appbar.Action
-                      icon={({ size, color }) => (
-                        <AntDesign
-                          testID="favorite-icon"
-                          name={isFavorite ? "star" : "staro"}
-                          size={24}
-                          color={isFavorite ? COLORS.lightBulb : COLORS.secondary}
-                          style={{ top: -1 }}
-                        />
-                      )}
-                      onPress={() => handleSubmitFavorite()}
+              ) : (
+                <Appbar.Action
+                  icon={({ size, color }) => (
+                    <AntDesign
+                      testID="favorite-icon"
+                      name={isFavorite ? "star" : "staro"}
+                      size={24}
+                      color={isFavorite ? COLORS.lightBulb : COLORS.secondary}
+                      style={{ top: -1 }}
                     />
+                  )}
+                  onPress={() => handleSubmitFavorite()}
+                />
               )}
             </View>
             <BookmarkButton />
@@ -223,7 +241,7 @@ export default function IdiomDetail() {
         <View style={{ padding: 20, gap: 20 }}>
           {!isValidIdiom ? (
             <View>
-              <ErrorView idiom={idiom} />
+              <ErrorView idiom={idiomText} />
             </View>
           ) : (
             <View style={{ gap: 10 }}>

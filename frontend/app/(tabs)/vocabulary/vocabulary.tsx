@@ -7,16 +7,9 @@ import { styles } from '../../../styles/vocabulary/vocabulary.styles';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuth } from '@clerk/clerk-expo';
 import { getVocabulary } from '../../../api/home/vocabulary';
+import { Idiom } from '@/types/vocabulary/idiom';
 
 type VocabularyScreenNavigationProp = NativeStackNavigationProp<any, any>;
-
-type Idiom = {
-  idiom: string;
-  isIdiomVerified: boolean;
-  sourceLanguage: string;
-  targetLanguage: string;
-  translations: any[];
-};
 
 export default function Vocabulary({ navigation }: { navigation: VocabularyScreenNavigationProp }) {
   const [vocabulary, setVocabulary] = useState<Idiom[]>([]);
@@ -38,15 +31,18 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
 
   useEffect(() => {
     handleFetch();
+
   }, []);
 
-  const handleIdiomPress = (idiom: string, index: number) => {
+
+  const handleIdiomPress = (idiom: Idiom, index: number) => {
     navigation.navigate('IdiomDetail', {
       idiom,
       idiomIndex: index,
       source: 'vocabulary'
     });
   };
+
 
   const handleLoadAllPress = () => {
     navigation.navigate('AllIdioms', {
@@ -85,7 +81,7 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
               vocabulary.slice(0, 4).map((item, idx) => (
                 <TouchableOpacity
                   key={item.idiom}
-                  onPress={() => handleIdiomPress(item.idiom, idx)}
+                  onPress={() => handleIdiomPress(item, idx)}
                   activeOpacity={0.7}
                   style={styles.idiomRow}
                 >
