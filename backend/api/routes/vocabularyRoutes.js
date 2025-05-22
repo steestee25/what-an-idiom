@@ -92,4 +92,11 @@ router.post('/favoriteIdiom', ClerkExpressRequireAuth({
   }
 }), vocabularyController.addIdiomVocabulary);
 
+router.get('/:sourceLanguage/:targetLanguage', ClerkExpressRequireAuth({
+  secretKey: process.env.CLERK_SECRET_KEY,
+  onError: (error) => {
+    console.error('Authentication error:', error);
+  }
+}), vocabularyController.getVocabulary);
+
 module.exports = router;
