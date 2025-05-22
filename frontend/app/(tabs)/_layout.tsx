@@ -3,6 +3,7 @@ import { BottomNavigation, Provider as PaperProvider, MD3LightTheme as DefaultTh
 import Feather from '@expo/vector-icons/Feather';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import Home from './home/home';
 import IdiomDetail from './home/idiomDetail';
@@ -11,10 +12,14 @@ import DiscoverRoute from './discover/discover';
 import AllIdioms from './vocabulary/allIdioms';
 import theme from '../../constants/theme';
 
+type MainTabsProps = {
+  navigation: NativeStackNavigationProp<any>;
+};
+
 const Stack = createNativeStackNavigator();
 
 // Bottom Tab Navigator Component
-function MainTabs({ navigation }) {
+function MainTabs({ navigation }: MainTabsProps) {
   const [index, setIndex] = React.useState(0);
   const [routes] = React.useState([
     { key: 'home', title: 'Home', icon: 'home' },

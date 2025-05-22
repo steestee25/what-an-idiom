@@ -9,9 +9,9 @@ import { Appbar, Text, Card, Searchbar, FAB } from 'react-native-paper';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import { COLORS } from "@/constants/theme";
 
-export default function AllIdioms({ route, navigation }) {
-  const [idioms, setIdioms] = useState([]);
-  const [filteredIdioms, setFilteredIdioms] = useState([]);
+export default function AllIdioms({ route, navigation }: { route: any; navigation: any }) {
+  const [idioms, setIdioms] =  useState<string[]>([]);
+  const [filteredIdioms, setFilteredIdioms] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -62,7 +62,7 @@ export default function AllIdioms({ route, navigation }) {
     }
   }, [searchQuery, idioms]);
 
-  const handleIdiomPress = (idiom, index) => {
+  const handleIdiomPress = (idiom: string, index: number) => {
     navigation.navigate('IdiomDetail', {
       idiom: idiom,
       idiomIndex: index,
@@ -130,7 +130,7 @@ export default function AllIdioms({ route, navigation }) {
                     fontSize: 16, 
                     fontWeight: '500',
                     flex: 1,
-                    color: COLORS.text 
+                    color: COLORS.secondary 
                   }}>
                     {idiom}
                   </Text>

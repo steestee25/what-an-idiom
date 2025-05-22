@@ -62,6 +62,26 @@ const addIdiomVocabulary = async (translatedIdiom, userEmail) => {
     return favorite;
 }
 
+const getVocabulary = async (userEmail, sourceLanguage, targetLanguage) => {
+    const session = getDriver().session();
+
+    try {
+        const result = await session.run(
+            vocabularyQueries.getVocabulary,
+            { userEmail, sourceLanguage, targetLanguage }
+        );
+
+        const idioms = result.records[0]?.get("idioms") || [];
+
+        return idioms;
+    } catch (error) {
+        throw error;
+    } finally {
+        await session.close();
+    }
+};
+
 module.exports = { 
     addIdiomVocabulary, 
+    getVocabulary,
 };

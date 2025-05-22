@@ -11,8 +11,11 @@ import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { COLORS } from "@/constants/theme";
 import { styles } from '../../../styles/vocabulary/vocabulary.styles';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-export default function Vocabulary({ navigation }) {
+type VocabularyScreenNavigationProp = NativeStackNavigationProp<any, any>;
+
+   export default function Vocabulary({ navigation }: { navigation: VocabularyScreenNavigationProp }) {
   const [idioms, setIdioms] = useState<string[]>([]);
   const [collections, setCollections] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -52,7 +55,7 @@ export default function Vocabulary({ navigation }) {
     fetchData();
   }, []);
 
-  const handleIdiomPress = (idiom, index) => {
+  const handleIdiomPress = (idiom: string, index: number) => {
     // Navigate to IdiomDetail screen and pass the idiom data
     navigation.navigate('IdiomDetail', {
       idiom: idiom,
