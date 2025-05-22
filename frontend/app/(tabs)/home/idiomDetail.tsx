@@ -139,7 +139,7 @@ export default function IdiomDetail() {
     }
   };
 
-  {/*Render the verified chip if the idiom is verified*/ }
+  {/*Render the verified chip if the idiom is verified (comes from the application revisor vocabulary)*/ }
   const renderVerifiedChip = () => {
     if (isVerifiedIdiom) {
       return (
