@@ -8,7 +8,7 @@
  */
 export async function addIdiomVocabulary(context: string, token: string | null) {
     try {
-        const serverUrl = process.env.EXPO_PUBLIC_REACT_APP_API_URL;
+        const serverUrl = process.env.EXPO_PUBLIC_REACT_APP_API_URL_LOCAL;
         const response = await fetch(`${serverUrl}/vocabulary/favoriteIdiom`, {
         method: "POST",
         headers: {
@@ -16,6 +16,26 @@ export async function addIdiomVocabulary(context: string, token: string | null) 
             Authorization: `Bearer ${token}`
         },
         body: context
+        });
+
+        if (!response.ok) {
+        throw new Error(`Network response was not ok: ${response.status}`);
+        }
+
+        return await response.json();
+    } catch (error) {
+        throw error;
+    }
+};
+
+export async function getVocabulary(token: string | null, sourceLanguage: string | null, targetLanguage: string | null) {
+    try {
+        const serverUrl = process.env.EXPO_PUBLIC_REACT_APP_API_URL_LOCAL;
+        const response = await fetch(`${serverUrl}/vocabulary/${sourceLanguage}/${targetLanguage}`, {
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+        },
         });
 
         if (!response.ok) {
