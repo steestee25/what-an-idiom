@@ -43,13 +43,14 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
     });
   };
 
-
   const handleLoadAllPress = () => {
     navigation.navigate('AllIdioms', {
       source: 'vocabulary',
-      totalIdioms: vocabulary.length
+      totalIdioms: vocabulary.length,
+      idioms: vocabulary, // pass full idiom objects
     });
   };
+
 
   if (loading) {
     return (
