@@ -8,7 +8,7 @@
  */
 export async function fetchTranslation(idiom: string, token: string | null) {
   try {
-    const serverUrl = process.env.EXPO_PUBLIC_REACT_APP_API_URL_LOCAL;
+    const serverUrl = process.env.EXPO_PUBLIC_REACT_APP_API_URL;
     const encodedIdiom = encodeURIComponent(idiom);
     const response = await fetch(`${serverUrl}/translation/${encodedIdiom}`, {
       headers: {
@@ -37,7 +37,7 @@ export async function fetchTranslation(idiom: string, token: string | null) {
  */
 export async function fetchMoreContexts(context: string, token: string | null) {
   try {
-    const serverUrl = process.env.EXPO_PUBLIC_REACT_APP_API_URL_LOCAL;
+    const serverUrl = process.env.EXPO_PUBLIC_REACT_APP_API_URL;
     const response = await fetch(`${serverUrl}/translation/moreContexts`, {
       method: "POST",
       headers: {

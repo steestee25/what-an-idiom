@@ -47,7 +47,7 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
     navigation.navigate('AllIdioms', {
       source: 'vocabulary',
       totalIdioms: vocabulary.length,
-      idioms: vocabulary, 
+      idioms: vocabulary,
     });
   };
 
@@ -63,6 +63,7 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
 
   return (
     <View style={{ flex: 1 }}>
+      {/* Header */}
       <Appbar.Header style={{ backgroundColor: COLORS.background }}>
         <Appbar.Content
           title="Vocabulary"
@@ -70,7 +71,7 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
         />
       </Appbar.Header>
 
-      <ScrollView contentContainerStyle={{ padding: 16, paddingHorizontal: 22 }}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 22 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Text style={styles.sectionTitle}>Idioms</Text>
         </View>

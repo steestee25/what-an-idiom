@@ -14,6 +14,7 @@ export const styles = StyleSheet.create({
     backgroundColor: COLORS.cards,
     borderRadius: 16,
     marginBottom: 24,
+    marginTop: 12,
   },
   idiomRow: {
     flexDirection: 'row',

@@ -8,7 +8,7 @@
  */
 export async function addIdiomVocabulary(context: string, token: string | null) {
     try {
-        const serverUrl = process.env.EXPO_PUBLIC_REACT_APP_API_URL_LOCAL;
+        const serverUrl = process.env.EXPO_PUBLIC_REACT_APP_API_URL;
         const response = await fetch(`${serverUrl}/vocabulary/favoriteIdiom`, {
         method: "POST",
         headers: {
@@ -30,7 +30,7 @@ export async function addIdiomVocabulary(context: string, token: string | null) 
 
 export async function getVocabulary(token: string | null, sourceLanguage: string | null, targetLanguage: string | null) {
     try {
-        const serverUrl = process.env.EXPO_PUBLIC_REACT_APP_API_URL_LOCAL;
+        const serverUrl = process.env.EXPO_PUBLIC_REACT_APP_API_URL;
         const response = await fetch(`${serverUrl}/vocabulary/${sourceLanguage}/${targetLanguage}`, {
         headers: {
             'Content-Type': 'application/json',
