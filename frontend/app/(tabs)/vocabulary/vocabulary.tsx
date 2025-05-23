@@ -47,7 +47,7 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
     navigation.navigate('AllIdioms', {
       source: 'vocabulary',
       totalIdioms: vocabulary.length,
-      idioms: vocabulary, // pass full idiom objects
+      idioms: vocabulary, 
     });
   };
 
@@ -63,12 +63,11 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
 
   return (
     <View style={{ flex: 1 }}>
-      <Appbar.Header style={{ backgroundColor: COLORS.background, elevation: 0 }}>
+      <Appbar.Header style={{ backgroundColor: COLORS.background }}>
         <Appbar.Content
           title="Vocabulary"
           titleStyle={[styles.headerTitle]}
         />
-        <Appbar.Action icon="magnify" size={28} color={COLORS.secondary} style={{ paddingTop: 3 }} />
       </Appbar.Header>
 
       <ScrollView contentContainerStyle={{ padding: 16, paddingHorizontal: 22 }}>
@@ -86,9 +85,9 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
                   activeOpacity={0.7}
                   style={styles.idiomRow}
                 >
-                  <View style={{ width: 8, height: 32, marginRight: 8 }} />
+                  <View style={styles.singleIdiom} />
                   <Text style={styles.idiomText}>{item.idiom}</Text>
-                  <FontAwesome6 name="star" size={22} color={COLORS.lightBulb} style={{ marginLeft: 'auto' }} solid />
+                  <FontAwesome6 name="star" size={22} color={COLORS.lightBulb} style={{ marginRight: 8 }} solid />
                 </TouchableOpacity>
               ))
             }

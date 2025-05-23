@@ -14,7 +14,6 @@ export const styles = StyleSheet.create({
     backgroundColor: COLORS.cards,
     borderRadius: 16,
     marginBottom: 24,
-    elevation: 0,
   },
   idiomRow: {
     flexDirection: 'row',
@@ -26,13 +25,11 @@ export const styles = StyleSheet.create({
     fontSize: 18,
     fontFamily: 'ABeeZee-Medium',
     color: COLORS.secondary,
-    marginLeft: 4,
     flex: 1,
   },
   loadAllButton: {
     alignSelf: 'flex-end',
     borderRadius: 24,
-    elevation: 2,
     paddingHorizontal: 18,
     paddingVertical: 2,
     minWidth: 100,
@@ -44,4 +41,9 @@ export const styles = StyleSheet.create({
     marginTop: 24,
     marginBottom: 12,
   },
+  singleIdiom: {
+    width: 8, 
+    height: 32, 
+    marginRight: 8
+  }
 });
