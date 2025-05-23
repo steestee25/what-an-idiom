@@ -1,14 +1,14 @@
 /**
  * @module AllIdioms
- * @description This screen displays all idioms with search and filter functionality
+ * @description This screen displays all favorite idioms of a user with search functionality
  */
 
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView, ActivityIndicator, TouchableOpacity } from 'react-native';
-import { Appbar, Text, Card, Searchbar, FAB } from 'react-native-paper';
+import { Appbar, Text, Card, Searchbar, FAB, Chip } from 'react-native-paper';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import { COLORS } from "@/constants/theme";
-import { Idiom } from '@/types/vocabulary/idiom'; // Ensure this import is present
+import { Idiom } from '@/types/vocabulary/idiom';
 import { styles } from '../../../styles/vocabulary/allIdioms.styles';
 
 export default function AllIdioms({ route, navigation }: { route: any; navigation: any }) {
@@ -18,10 +18,6 @@ export default function AllIdioms({ route, navigation }: { route: any; navigatio
 
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
-
-  // Get data passed from the previous screen
-  const { source, totalIdioms } = route.params || {};
-
 
   useEffect(() => {
     if (route.params?.idioms) {
@@ -61,9 +57,9 @@ export default function AllIdioms({ route, navigation }: { route: any; navigatio
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: COLORS.background }}>
+    <View style={styles.container}>
       {/* Header */}
-      <Appbar.Header style={{ backgroundColor: COLORS.background, elevation: 0 }}>
+      <Appbar.Header>
         <Appbar.BackAction onPress={() => navigation.goBack()} />
         <Appbar.Content
           title="Your idioms"
@@ -72,39 +68,44 @@ export default function AllIdioms({ route, navigation }: { route: any; navigatio
       </Appbar.Header>
 
       {/* Search Bar */}
-      <View style={{ paddingHorizontal: 16, paddingVertical: 8 }}>
+      <View style={styles.searchBarContainer}>
         <Searchbar
           placeholder="Search idioms..."
           onChangeText={setSearchQuery}
           value={searchQuery}
-          style={{ backgroundColor: COLORS.background, borderWidth: 1.5, borderColor: COLORS.primary }}
+          style={styles.searchBar}
+          inputStyle={{ fontFamily: 'ABeeZee-Medium' }}
         />
       </View>
 
       {/* Results Info */}
-      <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
+      <View style={styles.resultsContainer}>
         <Text style={{ color: COLORS.secondary, fontSize: 14 }}>
-          Showing {filteredIdioms.length} of {idioms.length} idioms
+          <Chip style={styles.chip}>
+            <Text style={styles.chipText}>Showing {filteredIdioms.length} of {idioms.length} idioms</Text>
+          </Chip>
         </Text>
       </View>
 
       {/* Idioms List */}
-      <ScrollView contentContainerStyle={{ padding: 16 }}>
+      <ScrollView contentContainerStyle={styles.idiomsListContainer}>
         {filteredIdioms.map((item, index) => (
           <TouchableOpacity
             key={item.idiom}
             onPress={() => handleIdiomPress(item.idiom, index, item)}
-            activeOpacity={0.7}
+            activeOpacity={0.94}
           >
-            <Card style={{ marginBottom: 12, backgroundColor: COLORS.cards }}>
-              <Card.Content>
-                <Text variant="titleMedium" style={{ fontFamily: 'ABeeZee-Medium' }}>
+            <Card style={styles.idiomCard}>
+              <Card.Content style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                <Text variant="titleMedium" style={{ fontFamily: 'ABeeZee-Medium', color: COLORS.secondary }}>
                   {item.idiom}
                 </Text>
+                <FontAwesome6 name="star" size={22} color={COLORS.lightBulb} style={{ marginLeft: 16 }} solid />
               </Card.Content>
             </Card>
           </TouchableOpacity>
         ))}
+
       </ScrollView>
 
 
