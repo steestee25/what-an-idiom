@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, ScrollView, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { View, ScrollView, ActivityIndicator, Image, TouchableOpacity } from 'react-native';
 import { Appbar, Text, Card, Button } from 'react-native-paper';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import { COLORS } from "@/constants/theme";
@@ -71,47 +71,62 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
         />
       </Appbar.Header>
 
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 22 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Text style={styles.sectionTitle}>Idioms</Text>
+
+      {vocabulary.length === 0 ? (
+        <View style={styles.illustrationContainer}>
+          <Image
+            source={require('../../../assets/images/vocabulary/noIdioms.png')}
+            style={styles.illustration}
+            resizeMode="contain"
+          />
+          <Text variant="headlineSmall" style={styles.noIdiomsText}>
+            Oops... you haven't added any favorite idioms yet!
+          </Text>
         </View>
+      ) : (
+        <>
+          <ScrollView contentContainerStyle={{ paddingHorizontal: 22 }}>
 
-        <Card style={styles.idiomCard}>
-          <Card.Content>
-            {
-              vocabulary.slice(0, 4).map((item, idx) => (
-                <TouchableOpacity
-                  key={item.idiom}
-                  onPress={() => handleIdiomPress(item, idx)}
-                  activeOpacity={0.7}
-                  style={styles.idiomRow}
-                >
-                  <View style={styles.singleIdiom} />
-                  <Text style={styles.idiomText}>{item.idiom}</Text>
-                  <FontAwesome6 name="star" size={22} color={COLORS.lightBulb} style={{ marginRight: 8 }} solid />
-                </TouchableOpacity>
-              ))
-            }
-          </Card.Content>
-        </Card>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Text style={styles.sectionTitle}>Idioms</Text>
+            </View>
 
-        <Button
-          mode="contained"
-          buttonColor={COLORS.primary}
-          labelStyle={{ fontFamily: 'ABeeZee-Medium' }}
-          style={styles.loadAllButton}
-          onPress={handleLoadAllPress}
-          contentStyle={{ flexDirection: 'row-reverse' }}
-          icon={({ size, color }) => (
-            <FontAwesome6
-              name="arrow-right"
-              size={size}
-              color={color}
-            />
-          )}>
-          Load all
-        </Button>
-      </ScrollView>
+            <Card style={styles.idiomCard}>
+              <Card.Content>
+                {vocabulary.slice(0, 4).map((item, idx) => (
+                  <TouchableOpacity
+                    key={item.idiom}
+                    onPress={() => handleIdiomPress(item, idx)}
+                    activeOpacity={0.7}
+                    style={styles.idiomRow}
+                  >
+                    <View style={styles.singleIdiom} />
+                    <Text style={styles.idiomText}>{item.idiom}</Text>
+                    <FontAwesome6 name="star" size={22} color={COLORS.lightBulb} style={{ marginRight: 8 }} solid />
+                  </TouchableOpacity>
+                ))}
+              </Card.Content>
+            </Card>
+
+            <Button
+              mode="contained"
+              buttonColor={COLORS.primary}
+              labelStyle={{ fontFamily: 'ABeeZee-Medium' }}
+              style={styles.loadAllButton}
+              onPress={handleLoadAllPress}
+              contentStyle={{ flexDirection: 'row-reverse' }}
+              icon={({ size, color }) => (
+                <FontAwesome6
+                  name="arrow-right"
+                  size={size}
+                  color={color}
+                />
+              )}>
+              Load all
+            </Button>
+          </ScrollView>
+        </>
+      )}
     </View>
   );
 }

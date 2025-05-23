@@ -89,26 +89,23 @@ export default function AllIdioms({ route, navigation }: { route: any; navigatio
 
       {/* Idioms List */}
       <ScrollView contentContainerStyle={styles.idiomsListContainer}>
-        {filteredIdioms.map((item, index) => (
-          <TouchableOpacity
-            key={item.idiom}
-            onPress={() => handleIdiomPress(item.idiom, index, item)}
-            activeOpacity={0.94}
-          >
-            <Card style={styles.idiomCard}>
-              <Card.Content style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Text variant="titleMedium" style={{ fontFamily: 'ABeeZee-Medium', color: COLORS.secondary }}>
-                  {item.idiom}
-                </Text>
-                <FontAwesome6 name="star" size={22} color={COLORS.lightBulb} style={{ marginLeft: 16 }} solid />
-              </Card.Content>
-            </Card>
-          </TouchableOpacity>
-        ))}
-
+        <Card style={styles.idiomCard}>
+          <Card.Content>
+            {filteredIdioms.map((item, index) => (
+              <TouchableOpacity
+                key={item.idiom}
+                onPress={() => handleIdiomPress(item.idiom, index, item)}
+                activeOpacity={0.7}
+                style={styles.idiomRow}
+              >
+                <View style={styles.singleIdiom} />
+                <Text style={styles.idiomText}>{item.idiom}</Text>
+                <FontAwesome6 name="star" size={22} color={COLORS.lightBulb} style={{ marginRight: 8 }} solid />
+              </TouchableOpacity>
+            ))}
+          </Card.Content>
+        </Card>
       </ScrollView>
-
-
     </View>
   );
 }

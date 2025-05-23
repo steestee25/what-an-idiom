@@ -34,6 +34,23 @@ export const styles = StyleSheet.create({
   chipText: {
     color: COLORS.background, fontFamily: 'ABeeZee-Medium' 
   },
+  idiomRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+    paddingVertical: 2,
+  },
+  idiomText: {
+    fontSize: 18,
+    fontFamily: 'ABeeZee-Medium',
+    color: COLORS.secondary,
+    flex: 1,
+  },
+    singleIdiom: {
+    width: 8, 
+    height: 32, 
+    marginRight: 8
+  },
   idiomsListContainer: {
     padding: 16, 
     paddingHorizontal: 22
