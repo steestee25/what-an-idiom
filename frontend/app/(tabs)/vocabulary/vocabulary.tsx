@@ -1,3 +1,11 @@
+/**
+ * @module Vocabulary
+ * @description This module renders the vocabulary screen where users can view a list of idioms
+ * they have added to their favorites. The screen fetches data from the backend and displays a preview list of idioms,
+ * along with navigation options to view all idioms or detailed information for a specific idiom.
+ * 
+ * It includes logic for fetching idioms, handling loading state, and providing navigation for idiom details.
+ */
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView, ActivityIndicator, Image, TouchableOpacity } from 'react-native';
 import { Appbar, Text, Card, Button } from 'react-native-paper';
@@ -11,11 +19,26 @@ import { Idiom } from '@/types/vocabulary/idiom';
 
 type VocabularyScreenNavigationProp = NativeStackNavigationProp<any, any>;
 
+/**
+ * @function Vocabulary
+ * @description
+ * Main component that renders the vocabulary screen. This component:
+ * - Fetches idioms from the backend API.
+ * - Displays a loading indicator while fetching.
+ * - Shows an illustration if no idioms are favorited.
+ * - Renders a preview of the top 4 idioms.
+ * - Allows navigation to a detailed idiom screen.
+ * - Offers navigation to the full idioms list.
+ * 
+ * @param {VocabularyScreenNavigationProp} navigation - React Navigation prop for stack navigation.
+ * @returns {JSX.Element} A React element that represents the vocabulary list screen.
+ */
 export default function Vocabulary({ navigation }: { navigation: VocabularyScreenNavigationProp }) {
   const [vocabulary, setVocabulary] = useState<Idiom[]>([]);
   const [loading, setLoading] = useState(true);
   const { getToken } = useAuth();
 
+  {/* Fetches vocabulary data from API using user token and updates state.*/ }
   const handleFetch = async () => {
     try {
       const token = await getToken();
@@ -34,7 +57,11 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
 
   }, []);
 
-
+  /**
+  * Navigate to the Idiom Detail screen.
+  * @param {Idiom} idiom - Selected idiom object.
+  * @param {number} index - Index of the idiom in the vocabulary list.
+  */
   const handleIdiomPress = (idiom: Idiom, index: number) => {
     navigation.navigate('IdiomDetail', {
       idiom,
@@ -74,6 +101,8 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
 
       {vocabulary.length === 0 ? (
         <View style={styles.illustrationContainer}>
+          {/* Empty State Illustration */}
+
           <Image
             source={require('../../../assets/images/vocabulary/noIdioms.png')}
             style={styles.illustration}
@@ -85,8 +114,9 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
         </View>
       ) : (
         <>
-          <ScrollView contentContainerStyle={{ paddingHorizontal: 22 }}>
 
+          <ScrollView contentContainerStyle={{ paddingHorizontal: 22 }}>
+            {/* Vocabulary Preview List */}
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <Text style={styles.sectionTitle}>Idioms</Text>
             </View>

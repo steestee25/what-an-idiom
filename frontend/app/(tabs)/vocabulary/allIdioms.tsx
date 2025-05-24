@@ -1,8 +1,11 @@
+
 /**
  * @module AllIdioms
- * @description This screen displays all favorite idioms of a user with search functionality
+ * @description This module renders a screen displaying a list of idiomatic expressions passed via navigation.
+ * Users can search, scroll, and tap on any idiom to navigate to its detail view.
+ * 
+ * It includes search filtering, loading feedback, and list rendering.
  */
-
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { Appbar, Text, Card, Searchbar, FAB, Chip } from 'react-native-paper';
@@ -11,6 +14,20 @@ import { COLORS } from "@/constants/theme";
 import { Idiom } from '@/types/vocabulary/idiom';
 import { styles } from '../../../styles/vocabulary/allIdioms.styles';
 
+/**
+ * @function AllIdioms
+ * AllIdioms component that renders a searchable list of idiomatic expressions.
+ * 
+ * @description
+ * This screen provides functionality for:
+ * - Displaying a list of idioms received via route parameters.
+ * - Searching idioms using a search bar.
+ * - Navigating to a detail view of a selected idiom.
+ * 
+ * 
+ * @param {object} props - Navigation and route props passed by React Navigation.
+ * @returns {JSX.Element} A React element representing the idioms list screen.
+ */
 export default function AllIdioms({ route, navigation }: { route: any; navigation: any }) {
 
   const [idioms, setIdioms] = useState<Idiom[]>([]);
@@ -19,6 +36,8 @@ export default function AllIdioms({ route, navigation }: { route: any; navigatio
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
 
+  {/* Initializes idioms from navigation route parameters.
+   * Sets the initial list and filtered list of idioms. */}
   useEffect(() => {
     if (route.params?.idioms) {
       const idiomList = route.params.idioms as Idiom[];
@@ -28,6 +47,7 @@ export default function AllIdioms({ route, navigation }: { route: any; navigatio
     }
   }, [route.params?.idioms]);
 
+  {/* Filters idioms whenever the search query or idioms list changes.  */ }
   useEffect(() => {
     if (searchQuery) {
       const filtered = idioms.filter(idiom =>
@@ -39,6 +59,13 @@ export default function AllIdioms({ route, navigation }: { route: any; navigatio
     }
   }, [searchQuery, idioms]);
 
+  /**
+  * Navigates to the idiom detail screen for the selected idiom.
+  * 
+  * @param {string} idiom - The idiom string.
+  * @param {number} index - Index of the idiom in the list.
+  * @param {Idiom} item - The idiom object.
+  */
   const handleIdiomPress = (idiom: string, index: number, item: Idiom) => {
     navigation.navigate('IdiomDetail', {
       idiom: item,

@@ -1,7 +1,8 @@
 /**
  * @module IdiomDetail
  * @description This module renders the detailed view of an idiom including its translation and context usage.
- * The component fetches protected data using an authenticated Clerk session and conditionally displays the idiom’s
+ * The component fetches, from different idiom sources, protected data using an authenticated Clerk session
+ * and conditionally displays the idiom’s
  * validity and verified status. UI elements include chips, translation cards, and context phrases.
  */
 import React, { useEffect, useState } from 'react';
@@ -33,7 +34,7 @@ import { Idiom } from '@/types/vocabulary/idiom';
  * - Retrieves the idiom and checks for authentication using Clerk.
  * - Fetches idiom translations and context phrases from the backend.
  * - Allows to fetch more context phrases from the backend.
- * - Allows to mark an idiom as favorite
+ * - Allows to mark an idiom as favorite.
  * - Displays validation and verified status via UI chips.
  * - Renders error screen if idiom is invalid.
  *
@@ -43,7 +44,6 @@ export default function IdiomDetail() {
   const navigation = useNavigation();
   const route = useRoute();
 
-  //const { idiom } = route.params as { idiom: string };
   const { idiom, idiomIndex, source } = route.params as {
     idiom: Idiom | string;
     idiomIndex?: number;
@@ -89,12 +89,11 @@ export default function IdiomDetail() {
           setIsVerifiedIdiom(jsonData.isIdiomVerified);
           setIsFavorite(jsonData.favorite);
         } else {
-          // idiom was passed as full object (from vocabulary)
           setNormalizedIdiom(idiom.idiom);
           setTranslations(idiom.translations);
           setIsValidIdiom(true);
           setIsVerifiedIdiom(idiom.isIdiomVerified);
-          setIsFavorite(true); // You can pass the actual value too
+          setIsFavorite(true); 
         }
       } catch (error) {
         setSnackbarVisible(true);
@@ -122,7 +121,7 @@ export default function IdiomDetail() {
   };
 
   const handleSubmitContex = async () => {
-    setIsLoadingMoreContexts(true); // Show loading indicator
+    setIsLoadingMoreContexts(true); 
     try {
       const context = {
         idiom: normalizedIdiom,
@@ -134,7 +133,7 @@ export default function IdiomDetail() {
     } catch (error) {
       console.error("Error fetching more contexts:", error);
     } finally {
-      setIsLoadingMoreContexts(false); // Hide loading indicator
+      setIsLoadingMoreContexts(false); 
     }
   };
 
@@ -370,7 +369,7 @@ export default function IdiomDetail() {
                     buttonColor={COLORS.primary}
                     labelStyle={{ fontFamily: 'ABeeZee-Medium' }}
                     onPress={handleSubmitContex}
-                    disabled={isLoadingMoreContexts} // Disable button while loading
+                    disabled={isLoadingMoreContexts} 
                   >
                     {isLoadingMoreContexts ? (
                       <ActivityIndicator size="small" color={COLORS.lighter} />
