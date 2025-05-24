@@ -7,7 +7,7 @@
  * It includes search filtering, loading feedback, and list rendering.
  */
 import React, { useEffect, useState } from 'react';
-import { View, ScrollView, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { View, ScrollView, ActivityIndicator, Image, TouchableOpacity } from 'react-native';
 import { Appbar, Text, Card, Searchbar, FAB, Chip } from 'react-native-paper';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import { COLORS } from "@/constants/theme";
@@ -102,6 +102,16 @@ export default function AllIdioms({ route, navigation }: { route: any; navigatio
           value={searchQuery}
           style={styles.searchBar}
           inputStyle={{ fontFamily: 'ABeeZee-Medium' }}
+          icon={() => (
+            <FontAwesome6
+              name="magnifying-glass"
+              size={20}
+              color={COLORS.secondary}
+              style={{ marginLeft: 10 }}
+              solid
+            />
+          )}
+
         />
       </View>
 
@@ -115,24 +125,40 @@ export default function AllIdioms({ route, navigation }: { route: any; navigatio
       </View>
 
       {/* Idioms List */}
-      <ScrollView contentContainerStyle={styles.idiomsListContainer}>
-        <Card style={styles.idiomCard}>
-          <Card.Content>
-            {filteredIdioms.map((item, index) => (
-              <TouchableOpacity
-                key={item.idiom}
-                onPress={() => handleIdiomPress(item.idiom, index, item)}
-                activeOpacity={0.7}
-                style={styles.idiomRow}
-              >
-                <View style={styles.singleIdiom} />
-                <Text style={styles.idiomText}>{item.idiom}</Text>
-                <FontAwesome6 name="star" size={22} color={COLORS.lightBulb} style={{ marginRight: 8 }} solid />
-              </TouchableOpacity>
-            ))}
-          </Card.Content>
-        </Card>
-      </ScrollView>
+      {filteredIdioms.length > 0 ? (
+        <ScrollView contentContainerStyle={styles.idiomsListContainer}>
+          <Card style={styles.idiomCard}>
+            <Card.Content>
+              {filteredIdioms.map((item, index) => (
+                <TouchableOpacity
+                  key={item.idiom}
+                  onPress={() => handleIdiomPress(item.idiom, index, item)}
+                  activeOpacity={0.7}
+                  style={styles.idiomRow}
+                >
+                  <View style={styles.singleIdiom} />
+                  <Text style={styles.idiomText}>{item.idiom}</Text>
+                  <FontAwesome6 name="star" size={22} color={COLORS.lightBulb} style={{ marginRight: 8 }} solid />
+                </TouchableOpacity>
+              ))}
+            </Card.Content>
+          </Card>
+        </ScrollView>
+
+      ) : (
+        <View style={styles.illustrationContainer}>
+          {/* No Results Illustration */}
+          <Image
+            source={require('../../../assets/images/vocabulary/noIdioms.png')}
+            style={styles.illustration}
+            resizeMode="contain"
+          />
+          <Text variant="headlineSmall" style={styles.noIdiomsText}>
+            No idioms match your search!
+          </Text>
+        </View>
+      )}
+
     </View>
   );
 }
