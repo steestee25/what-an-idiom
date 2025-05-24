@@ -44,7 +44,8 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
       const token = await getToken();
       const response = await getVocabulary(token, "eng", "ita");
       setVocabulary(response);
-      console.log("Vocabulary fetched successfully:", response);
+
+      console.log("Vocabulary fetched successfully:\n", JSON.stringify(response, null, 2));
     } catch (error) {
       console.error("Error fetching vocabulary:", error);
     } finally {
