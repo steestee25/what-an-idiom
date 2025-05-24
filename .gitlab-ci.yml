@@ -2,14 +2,21 @@ default:
   image: node:16
 
 stages:
-  - test
+  - unit_tests
   - docs
   - pages
 
-frontend_test:
-  stage: test
+unit_tests_frontend:
+  stage: unit_tests
   script:
     - cd frontend
+    - npm install
+    - npm run test
+
+unit_tests_backend:
+  stage: unit_tests
+  script:
+    - cd backend
     - npm install
     - npm run test
 
