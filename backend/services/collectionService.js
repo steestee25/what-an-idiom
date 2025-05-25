@@ -19,7 +19,9 @@ const createCollection = async (collectionName, userEmail, isPublic, sourceLangu
     const session = getDriver().session();
 
     try {
-        if (userEmail === ADMIN) {
+        const adminEmail = process.env.ADMIN;
+
+        if (userEmail === adminEmail) {
             await session.run(collectionQueries.createCollectionByAdmin, { collectionName, isPublic, sourceLanguage, targetLanguage });
         } else {
             await session.run(collectionQueries.createCollectionByUser, { userEmail, collectionName, isPublic, sourceLanguage, targetLanguage });
