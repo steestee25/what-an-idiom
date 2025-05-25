@@ -10,6 +10,7 @@ import IdiomDetail from './home/idiomDetail';
 import VocabularyRoute from './vocabulary/vocabulary';
 import DiscoverRoute from './discover/discover';
 import AllIdioms from './vocabulary/allIdioms';
+import AllCollections from './vocabulary/allCollections';
 import theme from '../../constants/theme';
 
 type MainTabsProps = {
@@ -72,6 +73,7 @@ export default function App() {
         <Stack.Screen name="MainTabs" component={MainTabs} />
         <Stack.Screen name="IdiomDetail" component={IdiomDetail} />
         <Stack.Screen name="AllIdioms" component={AllIdioms} />
+        <Stack.Screen name="AllCollections" component={AllCollections} />
       </Stack.Navigator>
     </PaperProvider>
   );
