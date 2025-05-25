@@ -1,7 +1,8 @@
 /**
  * @module IdiomDetail
  * @description This module renders the detailed view of an idiom including its translation and context usage.
- * The component fetches protected data using an authenticated Clerk session and conditionally displays the idiom’s
+ * The component fetches, from different idiom sources, protected data using an authenticated Clerk session
+ * and conditionally displays the idiom’s
  * validity and verified status. UI elements include chips, translation cards, and context phrases.
  */
 import React, { useEffect, useState } from 'react';
@@ -22,6 +23,7 @@ import { Translation } from '@/types';
 
 import { fetchMoreContexts, fetchTranslation } from '../../../api/home/translation';
 import { addIdiomVocabulary } from '../../../api/home/vocabulary';
+import { Idiom } from '@/types/vocabulary/idiom';
 
 /**
  * @function IdiomDetail
@@ -32,7 +34,7 @@ import { addIdiomVocabulary } from '../../../api/home/vocabulary';
  * - Retrieves the idiom and checks for authentication using Clerk.
  * - Fetches idiom translations and context phrases from the backend.
  * - Allows to fetch more context phrases from the backend.
- * - Allows to mark an idiom as favorite
+ * - Allows to mark an idiom as favorite.
  * - Displays validation and verified status via UI chips.
  * - Renders error screen if idiom is invalid.
  *
@@ -41,7 +43,13 @@ import { addIdiomVocabulary } from '../../../api/home/vocabulary';
 export default function IdiomDetail() {
   const navigation = useNavigation();
   const route = useRoute();
-  const { idiom } = route.params as { idiom: string };
+
+  const { idiom, idiomIndex, source } = route.params as {
+    idiom: Idiom | string;
+    idiomIndex?: number;
+    source?: string;
+  };
+  const idiomText = typeof idiom === 'string' ? idiom : idiom.idiom;
 
   const [normalizedIdiom, setNormalizedIdiom] = useState<string>("");
   const [translations, setTranslations] = useState<Translation[]>([]);
@@ -63,9 +71,11 @@ export default function IdiomDetail() {
   useEffect(() => {
     const loadTranslation = async () => {
       try {
-        if (isLoaded && isSignedIn) {
-          const token = await getToken();
+        if (!isLoaded || !isSignedIn || !idiom) return;
 
+        const token = await getToken();
+
+        if (typeof idiom === 'string') {
           const jsonData = await fetchTranslation(idiom, token);
 
           if (jsonData.isIdiom && !jsonData.isOffensive) {
@@ -78,16 +88,23 @@ export default function IdiomDetail() {
 
           setIsVerifiedIdiom(jsonData.isIdiomVerified);
           setIsFavorite(jsonData.favorite);
+        } else {
+          setNormalizedIdiom(idiom.idiom);
+          setTranslations(idiom.translations);
+          setIsValidIdiom(true);
+          setIsVerifiedIdiom(idiom.isIdiomVerified);
+          setIsFavorite(true); 
         }
-      } catch (error: any) {
-        setSnackbarVisible(true)
+      } catch (error) {
+        setSnackbarVisible(true);
       } finally {
         setLoading(false);
       }
     };
 
     loadTranslation();
-  }, [isLoaded, isSignedIn]);
+  }, [isLoaded, isSignedIn, idiom]);
+
 
   if (loading) {
     return (
@@ -104,7 +121,7 @@ export default function IdiomDetail() {
   };
 
   const handleSubmitContex = async () => {
-    setIsLoadingMoreContexts(true); // Show loading indicator
+    setIsLoadingMoreContexts(true); 
     try {
       const context = {
         idiom: normalizedIdiom,
@@ -116,7 +133,7 @@ export default function IdiomDetail() {
     } catch (error) {
       console.error("Error fetching more contexts:", error);
     } finally {
-      setIsLoadingMoreContexts(false); // Hide loading indicator
+      setIsLoadingMoreContexts(false); 
     }
   };
 
@@ -198,19 +215,19 @@ export default function IdiomDetail() {
             <View style={{ width: 50, alignItems: 'center', justifyContent: 'center' }}>
               {isUpdatingFavorite ? (
                 <ActivityIndicator testID="favorite-spinner" size="small" color={COLORS.myGrey} />
-                  ) : (
-                    <Appbar.Action
-                      icon={({ size, color }) => (
-                        <AntDesign
-                          testID="favorite-icon"
-                          name={isFavorite ? "star" : "staro"}
-                          size={24}
-                          color={isFavorite ? COLORS.lightBulb : COLORS.secondary}
-                          style={{ top: -1 }}
-                        />
-                      )}
-                      onPress={() => handleSubmitFavorite()}
+              ) : (
+                <Appbar.Action
+                  icon={({ size, color }) => (
+                    <AntDesign
+                      testID="favorite-icon"
+                      name={isFavorite ? "star" : "staro"}
+                      size={24}
+                      color={isFavorite ? COLORS.lightBulb : COLORS.secondary}
+                      style={{ top: -1 }}
                     />
+                  )}
+                  onPress={() => handleSubmitFavorite()}
+                />
               )}
             </View>
             <BookmarkButton />
@@ -223,7 +240,7 @@ export default function IdiomDetail() {
         <View style={{ padding: 20, gap: 20 }}>
           {!isValidIdiom ? (
             <View>
-              <ErrorView idiom={idiom} />
+              <ErrorView idiom={idiomText} />
             </View>
           ) : (
             <View style={{ gap: 10 }}>
@@ -352,7 +369,7 @@ export default function IdiomDetail() {
                     buttonColor={COLORS.primary}
                     labelStyle={{ fontFamily: 'ABeeZee-Medium' }}
                     onPress={handleSubmitContex}
-                    disabled={isLoadingMoreContexts} // Disable button while loading
+                    disabled={isLoadingMoreContexts} 
                   >
                     {isLoadingMoreContexts ? (
                       <ActivityIndicator size="small" color={COLORS.lighter} />

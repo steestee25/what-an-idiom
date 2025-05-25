@@ -85,11 +85,95 @@ const router = express.Router();
  *       500:
  *         description: Internal server error
  */
+/**
+ * @swagger
+ * /vocabulary/{sourceLanguage}/{targetLanguage}:
+ *   get:
+ *     summary: Retrieve the user's vocabulary for a given language pair (requires authentication)
+ *     description: >
+ *       This **protected** endpoint returns a list of idioms that the authenticated user has added to its vocabulary,  
+ *       filtered by the specified source and target languages.
+ *     tags:
+ *       - Vocabulary
+ *     parameters:
+ *       - in: path
+ *         name: sourceLanguage
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: The source language code (e.g., "eng")
+ *       - in: path
+ *         name: targetLanguage
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: The target language code (e.g., "ita")
+ *     responses:
+ *       200:
+ *         description: A list of idioms and their translations saved in the user's vocabulary
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   sourceLanguage:
+ *                     type: string
+ *                     description: Source language code
+ *                   targetLanguage:
+ *                     type: string
+ *                     description: Target language code
+ *                   idiom:
+ *                     type: string
+ *                     description: The idiom saved by the user
+ *                   isIdiomVerified:
+ *                     type: boolean
+ *                     description: Indicates if the idiom has been verified
+ *                   translations:
+ *                     type: array
+ *                     items:
+ *                       type: object
+ *                       properties:
+ *                         translation:
+ *                           type: string
+ *                           description: The translation of the idiom
+ *                         examplePhraseSourceLanguage:
+ *                           type: string
+ *                           description: Example usage of the idiom in the source language
+ *                         examplePhraseTargetLanguage:
+ *                           type: string
+ *                           description: Translated example usage in the target language
+ *             example:
+ *               - sourceLanguage: "eng"
+ *                 targetLanguage: "ita"
+ *                 idiom: "Call it a day"
+ *                 isIdiomVerified: true
+ *                 translations:
+ *                   - translation: "Farla finita per oggi"
+ *                     examplePhraseSourceLanguage: "Let's <<call it a day>> and go home."
+ *                     examplePhraseTargetLanguage: "<<Facciamola finita per oggi>> e andiamo a casa."
+ *                   - translation: "Chiudere bottega"
+ *                     examplePhraseSourceLanguage: "It's getting late, let's <<call it a day>> and go home."
+ *                     examplePhraseTargetLanguage: "Si sta facendo tardi, <<chiudiamo bottega>> e andiamo a casa."
+ *       401:
+ *         description: Unauthorized – user is not authenticated
+ *       500:
+ *         description: Internal server error
+ */
+
 router.post('/favoriteIdiom', ClerkExpressRequireAuth({
   secretKey: process.env.CLERK_SECRET_KEY,
   onError: (error) => {
     console.error('Authentication error:', error);
   }
 }), vocabularyController.addIdiomVocabulary);
+
+router.get('/:sourceLanguage/:targetLanguage', ClerkExpressRequireAuth({
+  secretKey: process.env.CLERK_SECRET_KEY,
+  onError: (error) => {
+    console.error('Authentication error:', error);
+  }
+}), vocabularyController.getVocabulary);
 
 module.exports = router;
