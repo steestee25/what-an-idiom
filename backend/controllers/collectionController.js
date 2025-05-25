@@ -28,6 +28,25 @@ const createCollection = async (req, res) => {
     }
 };
 
+const getCollections = async (req, res) => {
+    const { userId } = req.auth;
+    const user = await users.getUser(userId);
+    const userEmail = user.emailAddresses[0].emailAddress;
+    console.log('User email:', userEmail);
+    try {
+        const { sourceLanguage, targetLanguage } = req.params;
+        if (!sourceLanguage || !targetLanguage) {
+            return res.status(400).json({ error: "Invalid JSON format" });
+        }
+
+        const vocabulary = await collectionService.getCollections(userEmail, sourceLanguage, targetLanguage);
+        return res.status(200).json(vocabulary);
+    } catch (error) {
+        return res.status(500).json({ error: "Internal Server Error", message: error.message });
+    }
+};
+
 module.exports = {
     createCollection,
+    getCollections
 };

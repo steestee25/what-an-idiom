@@ -81,4 +81,11 @@ router.post('/createCollection', ClerkExpressRequireAuth({
   }
 }), collectionController.createCollection);
 
+router.get('/:sourceLanguage/:targetLanguage', ClerkExpressRequireAuth({
+  secretKey: process.env.CLERK_SECRET_KEY,
+  onError: (error) => {
+    console.error('Authentication error:', error);
+  }
+}), collectionController.getCollections);
+
 module.exports = router;
