@@ -215,7 +215,7 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
           />
         </Portal>
       )}
-      
+
       <Modal
         transparent={true}
         visible={modalVisible}
@@ -302,7 +302,7 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
             onPress: () => setSnackbarVisible(false),
             textColor: COLORS.background,
           }}
-          style={{ backgroundColor: isError ? COLORS.error : COLORS.primary, marginBottom: "20%" }}
+          style={{ backgroundColor: isError ? COLORS.error : COLORS.primary, marginBottom: "20%"}}
         >
           <Text style={{ color: COLORS.lighter }}>{snackbarMessage}</Text>
         </Snackbar>

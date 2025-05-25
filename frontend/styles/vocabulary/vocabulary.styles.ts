@@ -65,7 +65,7 @@ export const styles = StyleSheet.create({
   fabButton: {
     position: 'absolute',
     right: 16,
-    bottom: "13%",
+    bottom: "16%",
     backgroundColor: COLORS.primary,
   },
   modalContainer: {
