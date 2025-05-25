@@ -31,6 +31,25 @@ const addIdiomVocabulary = async (req, res) => {
     }
 };
 
+const getVocabulary = async (req, res) => {
+    const { userId } = req.auth;
+    const user = await users.getUser(userId);
+    const userEmail = user.emailAddresses[0].emailAddress;
+
+    try {
+        const { sourceLanguage, targetLanguage } = req.params;
+        if (!sourceLanguage || !targetLanguage) {
+            return res.status(400).json({ error: "Invalid JSON format" });
+        }
+
+        const vocabulary = await vocabularyService.getVocabulary(userEmail, sourceLanguage, targetLanguage);
+        return res.status(200).json(vocabulary);
+    } catch (error) {
+        return res.status(500).json({ error: "Internal Server Error", message: error.message });
+    }
+};
+
 module.exports = { 
     addIdiomVocabulary, 
+    getVocabulary,
 };

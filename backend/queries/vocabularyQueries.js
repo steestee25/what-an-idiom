@@ -89,6 +89,44 @@ const removeFavoriteIdiomAdmin = `
     DETACH DELETE i, t, c1, c2
 `;
 
+const getVocabulary = `
+    WITH $userEmail AS email,
+        $sourceLanguage AS srcLang,
+        $targetLanguage AS tgtLang
+
+    MATCH (u:User {email: email})
+    -[:HAS_VOCABULARY]->(:Vocabulary)
+    -[:CONTAINS_IDIOM]->(i:Idiom {language: srcLang})
+
+    MATCH (i)-[t:TRANSLATES_INTO {
+        sourceLanguage: srcLang,
+        targetLanguage: tgtLang
+        }]->(ti:Idiom {language: tgtLang})
+
+    OPTIONAL MATCH 
+    (i)-[:APPEARS_IN]->(cs:Context)
+    -[:ASSOCIATED_WITH]->(ct:Context)<-[:APPEARS_IN]-(ti)
+    WHERE cs.language = srcLang AND ct.language = tgtLang
+
+    WITH 
+    i,
+    t.sourceLanguage   AS sourceLanguage,
+    t.targetLanguage   AS targetLanguage,
+    collect({
+        translation:                  ti.expression,
+        examplePhraseSourceLanguage: cs.phrase,
+        examplePhraseTargetLanguage: ct.phrase
+    })                              AS translations
+
+    RETURN collect({
+        idiom:        i.expression,
+        sourceLanguage:    sourceLanguage,
+        targetLanguage:    targetLanguage,
+        isIdiomVerified:   i.isIdiomVerified,
+        translations:      translations
+    }) AS idioms;
+`;
+
 module.exports = {
     checkIfIdiomAlreadyFavorite,
     setFavoriteIdiomAdmin,
@@ -98,4 +136,5 @@ module.exports = {
     removeFavoriteIdiomUserFromVerifiedVocabulary,
     removeFavoriteIdiomUser,
     removeFavoriteIdiomAdmin,
+    getVocabulary,
 };
