@@ -23,7 +23,6 @@ export const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   idiomText: {
-    fontSize: 18,
     fontFamily: 'ABeeZee-Medium',
     color: COLORS.secondary,
     flex: 1,
@@ -36,7 +35,6 @@ export const styles = StyleSheet.create({
     minWidth: 100,
   },
   sectionTitle: {
-    fontSize: 22,
     fontFamily: 'ABeeZee-Medium',
     color: COLORS.secondary,
     marginTop: 24,
@@ -85,6 +83,79 @@ export const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     gap: 10,
     marginTop: 30
+  },
+  collectionsWrapper: {
+    gap: 12,
+    marginTop: 12,
+  },
+  collectionCard: {
+    backgroundColor: COLORS.cards,
+    borderRadius: 16,
+    elevation: 0,
+  },
+  collectionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  collectionLabel: {
+    fontFamily: 'ABeeZee-Medium',
+    color: COLORS.secondary,
+    flex: 1,
+    marginLeft: "6%",
+  },
+  collectionTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+
+  chipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginLeft: "13%",
+  },
+
+  starIcon: {
+    marginLeft: 'auto',
+  },
+
+  verifiedChip: {
+    borderColor: COLORS.verifiedOut,
+    backgroundColor: COLORS.verified,
+    borderWidth: 1.5,
+    marginRight: "5%",
+  },
+  verifiedChipText: {
+    color: COLORS.secondary,
+    fontSize: 12,
+    fontFamily: 'ABeeZee-Medium',
+  },
+  personalCard: {
+    backgroundColor: COLORS.cards,
+    borderRadius: 16,
+    paddingVertical: 4,
+    elevation: 0,
+  },
+  personalChip: {
+    backgroundColor: COLORS.cards,
+    borderRadius: 10,
+    paddingHorizontal: 6,
+    borderWidth: 1.5,
+    borderColor: COLORS.primary,
+    marginRight: "5%",
+  },
+  personalChipText: {
+    fontSize: 12,
+    fontFamily: 'ABeeZee-Medium',
+    color: COLORS.primary,
+  },
+  radioCircle: {
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: COLORS.primary,
+    marginRight: 12,
   }
 
 });

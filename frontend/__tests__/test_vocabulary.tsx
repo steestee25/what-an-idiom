@@ -4,7 +4,7 @@ import Vocabulary from '../app/(tabs)/vocabulary/vocabulary';
 import { Provider as PaperProvider } from 'react-native-paper';
 import { getVocabulary } from '../api/home/vocabulary';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { createCollection } from '../api/home/collection';
+import { createCollection, getCollections } from '../api/home/collection';
 
 jest.mock('../api/home/vocabulary', () => ({
   getVocabulary: jest.fn(),
@@ -12,6 +12,7 @@ jest.mock('../api/home/vocabulary', () => ({
 
 jest.mock('../api/home/collection', () => ({
   createCollection: jest.fn(),
+  getCollections: jest.fn(),
 }));
 
 jest.mock('@clerk/clerk-expo', () => ({
@@ -58,6 +59,16 @@ const mockIdioms = [
   },
 ];
 
+// Mock collections response
+const mockCollections = [
+  {
+    name: "Mock Collection",
+    isPublic: true,
+    isPersonal: true,
+    isCollectionVerified: false,
+  },
+];
+
 // Mock full navigation object
 const mockNavigate = jest.fn();
 
@@ -84,26 +95,43 @@ describe('Vocabulary Screen', () => {
 
   // Test that a loading state is shown when the component mounts
   test('shows loading state', async () => {
-    (getVocabulary as jest.Mock).mockReturnValue(new Promise(() => { })); // Never resolves
+    (getVocabulary as jest.Mock).mockReturnValue(new Promise(() => { }));
+    (getCollections as jest.Mock).mockResolvedValue(mockCollections);
     const { getByText } = renderWithProviders();
     expect(getByText('Loading vocabulary...')).toBeTruthy();
   });
 
-  // Test that the component renders when data is returned
-  test('renders idioms when data is returned', async () => {
+  // Test that the component renders idioms and collections when data is returned
+  test('renders idioms and collections when data is returned', async () => {
     (getVocabulary as jest.Mock).mockResolvedValue(mockIdioms);
+    (getCollections as jest.Mock).mockResolvedValue(mockCollections);
     const { getByText } = renderWithProviders();
 
-    await waitFor(() => expect(getByText('Call it a day')).toBeTruthy());
+    await waitFor(() => {
+      expect(getByText('Call it a day')).toBeTruthy();
+      expect(getByText('Mock Collection')).toBeTruthy();
+    });
   });
 
-  // Test that the component renders an empty state when no idioms are returned
-  test('renders empty state when no idioms', async () => {
+  // Test that the component renders an empty state when no idioms and collections are returned
+  test('renders empty state when no idioms or collections', async () => {
     (getVocabulary as jest.Mock).mockResolvedValue([]);
+    (getCollections as jest.Mock).mockResolvedValue([]);
     const { getByText } = renderWithProviders();
 
     await waitFor(() =>
-      expect(getByText("Oops... you haven't added any favorite idioms yet!")).toBeTruthy()
+      expect(getByText("Oops... you haven't added any favorite idioms or collections yet!")).toBeTruthy()
+    );
+  });
+
+  test('shows error snackbar on collection fetch failure', async () => {
+    (getVocabulary as jest.Mock).mockResolvedValue(mockIdioms);
+    (getCollections as jest.Mock).mockRejectedValue(new Error('Fetch failed'));
+
+    const { getByText } = renderWithProviders();
+
+    await waitFor(() =>
+      expect(getByText('Failed to load collections')).toBeTruthy()
     );
   });
 
@@ -134,6 +162,35 @@ describe('Vocabulary Screen', () => {
       source: 'vocabulary',
       totalIdioms: 1,
       idioms: mockIdioms,
+    });
+  });
+
+  test('navigates to AllCollections when Load all is pressed', async () => {
+    //(getVocabulary as jest.Mock).mockResolvedValue(mockIdioms);
+    (getCollections as jest.Mock).mockResolvedValue(mockCollections);
+    const { getAllByText } = renderWithProviders();
+
+    await waitFor(() => getAllByText('Load all'));
+    const buttons = getAllByText('Load all');
+    fireEvent.press(buttons[1]); // Assumes second one is for collections
+
+    expect(mockNavigate).toHaveBeenCalledWith('AllCollections', {
+      source: 'vocabulary',
+      totalCollections: mockCollections.length,
+      collections: mockCollections,
+    });
+  });
+
+  test('renders collection chips for personal and verified flags', async () => {
+    (getVocabulary as jest.Mock).mockResolvedValue([]);
+    (getCollections as jest.Mock).mockResolvedValue([
+      { name: 'Col A', isPublic: true, isPersonal: true, isCollectionVerified: true },
+    ]);
+
+    const { getByText } = renderWithProviders();
+    await waitFor(() => {
+      expect(getByText('Personal')).toBeTruthy();
+      expect(getByText('Verified')).toBeTruthy();
     });
   });
 

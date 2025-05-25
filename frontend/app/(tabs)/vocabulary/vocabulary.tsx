@@ -1,21 +1,22 @@
 /**
  * @module Vocabulary
  * @description This module renders the vocabulary screen where users can view a list of idioms
- * they have added to their favorites. The screen fetches data from the backend and displays a preview list of idioms,
- * along with navigation options to view all idioms or detailed information for a specific idiom.
+ * they have added to their favorites and their favorite collections. 
+ * The screen fetches data from the backend and displays a preview list of idioms and collections,
+ * along with navigation options to view all idioms or detailed information for a specific idiom and all collections.
  * 
- * It includes logic for fetching idioms, handling loading state, and providing navigation for idiom details.
+ * It includes logic for fetching idioms, handling loading state, and providing navigation for idiom details and collections.
  */
 import React, { useEffect, useState } from 'react';
 import { View, ScrollView, ActivityIndicator, Image, TouchableOpacity, Modal } from 'react-native';
-import { Appbar, Text, Card, Button, FAB, Portal, TextInput, Snackbar } from 'react-native-paper';
+import { Appbar, Text, Card, Chip, Button, FAB, Portal, TextInput, Snackbar } from 'react-native-paper';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import { COLORS } from "@/constants/theme";
 import { styles } from '../../../styles/vocabulary/vocabulary.styles';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuth } from '@clerk/clerk-expo';
 import { getVocabulary } from '../../../api/home/vocabulary';
-import { createCollection } from '../../../api/home/collection';
+import { createCollection, getCollections } from '../../../api/home/collection';
 import { Idiom } from '@/types/vocabulary/idiom';
 import { isLoading } from 'expo-font';
 import { useIsFocused } from '@react-navigation/native';
@@ -33,6 +34,8 @@ type VocabularyScreenNavigationProp = NativeStackNavigationProp<any, any>;
  * - Allows navigation to a detailed idiom screen.
  * - Offers navigation to the full idioms list.
  * - Allow users to create new idiom collections via a modal.
+ * - Displays a preview of the top 4 collections.
+ * - Allows navigation to the full collections list.
  * - Shows feedback messages using a Snackbar.
  * 
  * @param {VocabularyScreenNavigationProp} navigation - React Navigation prop for stack navigation.
@@ -44,12 +47,13 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
   const { getToken } = useAuth();
   const [modalVisible, setModalVisible] = useState(false);
   const [collectionName, setCollectionName] = useState('');
-  const [isPublic, setIsPublic] = useState(true); // true = public, false = private
+  const [isPublic, setIsPublic] = useState(true); 
   const [snackbarVisible, setSnackbarVisible] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState('');
   const [isCreatingCollection, setIsCreatingCollection] = useState(false);
   const [isError, setIsError] = useState(false);
   const isFocused = useIsFocused();
+  const [collections, setCollections] = useState<any[]>([]);
 
   {/* Fetches vocabulary data from API using user token and updates state.*/ }
   const handleFetch = async () => {
@@ -66,16 +70,31 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
     }
   };
 
+  {/* Fetches collections data from API using user token and updates state. */}
+  const fetchCollections = async () => {
+    try {
+      const token = await getToken();
+      const response = await getCollections(token, 'eng', 'ita');
+
+      // Reverse the array so the newest collection appears first
+      const sorted = response.slice().reverse();
+      setCollections(sorted);
+
+      console.log("Fetched collections (newest first):", sorted);
+    } catch (error) {
+      console.error("Error fetching collections:", error);
+      setSnackbarMessage('Failed to load collections');
+      setIsError(true);
+      setSnackbarVisible(true);
+    }
+  };
+
   useEffect(() => {
     handleFetch();
-
+    fetchCollections();
   }, []);
 
-  /**
-  * Navigate to the Idiom Detail screen.
-  * @param {Idiom} idiom - Selected idiom object.
-  * @param {number} index - Index of the idiom in the vocabulary list.
-  */
+  {/* Handles navigation to the idiom detail screen with the selected idiom and its index. */ }
   const handleIdiomPress = (idiom: Idiom, index: number) => {
     navigation.navigate('IdiomDetail', {
       idiom,
@@ -84,6 +103,7 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
     });
   };
 
+  {/* Handles navigation to the full idioms list screen with the vocabulary data. */ }
   const handleLoadAllPress = () => {
     navigation.navigate('AllIdioms', {
       source: 'vocabulary',
@@ -92,6 +112,16 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
     });
   };
 
+  {/* Handles navigation to the full collections list screen with the collections data. */ }
+  const handleLoadAllCollectionPress = () => {
+    navigation.navigate('AllCollections', {
+      source: 'vocabulary',
+      totalCollections: collections.length,
+      collections: collections,
+    });
+  };
+
+  {/* Handles the creation of a new collection by validating input, calling the API, and updating the UI. */ }
   const handleCreateCollection = async () => {
 
     try {
@@ -108,7 +138,7 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
 
       console.log("Creating collection with name:", collectionName, "Visibility:", isPublic);
       await createCollection(token, collectionName, isPublic, 'eng', 'ita');
-
+      await fetchCollections();
       setSnackbarMessage('Collection created successfully!');
       setIsError(false);
       setSnackbarVisible(true);
@@ -124,7 +154,6 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
       setIsCreatingCollection(false);
     }
   };
-
 
   if (loading) {
     return (
@@ -145,65 +174,134 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
         />
       </Appbar.Header>
 
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 22 }}>
 
-      {vocabulary.length === 0 ? (
-        <View style={styles.illustrationContainer}>
-          {/* Empty State Illustration */}
+        {vocabulary.length === 0 && collections.length === 0 ? (
+          <View style={styles.illustrationContainer}>
+            {/* Illustration when no idioms or collections are present */}
+            <Image
+              source={require('../../../assets/images/vocabulary/noIdioms.png')}
+              style={styles.illustration}
+              resizeMode="contain"
+            />
+            <Text variant="headlineSmall" style={styles.noIdiomsText}>
+              Oops... you haven't added any favorite idioms or collections yet!
+            </Text>
+          </View>
+        ) : (
+          <>
+            {/* Idioms Section */}
+            {vocabulary.length > 0 && (
+              <>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <Text variant='headlineMedium' style={styles.sectionTitle}>Idioms</Text>
+                </View>
 
-          <Image
-            source={require('../../../assets/images/vocabulary/noIdioms.png')}
-            style={styles.illustration}
-            resizeMode="contain"
-          />
-          <Text variant="headlineSmall" style={styles.noIdiomsText}>
-            Oops... you haven't added any favorite idioms yet!
-          </Text>
-        </View>
-      ) : (
-        <>
+                <Card style={styles.idiomCard}>
+                  <Card.Content>
+                    {vocabulary.slice(0, 4).map((item, idx) => (
+                      <TouchableOpacity
+                        key={item.idiom}
+                        onPress={() => handleIdiomPress(item, idx)}
+                        activeOpacity={0.7}
+                        style={styles.idiomRow}
+                      >
+                        <View style={styles.singleIdiom} />
+                        <Text variant="titleLarge" style={styles.idiomText}>{item.idiom}</Text>
+                        <FontAwesome6 name="star" size={22} color={COLORS.lightBulb} style={{ marginRight: 8 }} solid />
+                      </TouchableOpacity>
+                    ))}
+                  </Card.Content>
+                </Card>
 
-          <ScrollView contentContainerStyle={{ paddingHorizontal: 22 }}>
-            {/* Vocabulary Preview List */}
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Text style={styles.sectionTitle}>Idioms</Text>
-            </View>
+                <Button
+                  mode="contained"
+                  buttonColor={COLORS.primaryLighter}
+                  labelStyle={{ fontFamily: 'ABeeZee-Medium' }}
+                  style={styles.loadAllButton}
+                  onPress={handleLoadAllPress}
+                  contentStyle={{ flexDirection: 'row-reverse' }}
+                  icon={({ size, color }) => (
+                    <FontAwesome6
+                      name="arrow-right"
+                      size={size}
+                      color={color}
+                    />
+                  )}>
+                  Load all
+                </Button>
+              </>
+            )}
 
-            <Card style={styles.idiomCard}>
-              <Card.Content>
-                {vocabulary.slice(0, 4).map((item, idx) => (
-                  <TouchableOpacity
-                    key={item.idiom}
-                    onPress={() => handleIdiomPress(item, idx)}
-                    activeOpacity={0.7}
-                    style={styles.idiomRow}
-                  >
-                    <View style={styles.singleIdiom} />
-                    <Text style={styles.idiomText}>{item.idiom}</Text>
-                    <FontAwesome6 name="star" size={22} color={COLORS.lightBulb} style={{ marginRight: 8 }} solid />
-                  </TouchableOpacity>
-                ))}
-              </Card.Content>
-            </Card>
+            {/* Collections Section */}
+            {collections.length > 0 && (
+              <>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 32 }}>
+                  <Text variant="headlineMedium" style={styles.sectionTitle}>Collections</Text>
+                </View>
 
-            <Button
-              mode="contained"
-              buttonColor={COLORS.primary}
-              labelStyle={{ fontFamily: 'ABeeZee-Medium' }}
-              style={styles.loadAllButton}
-              onPress={handleLoadAllPress}
-              contentStyle={{ flexDirection: 'row-reverse' }}
-              icon={({ size, color }) => (
-                <FontAwesome6
-                  name="arrow-right"
-                  size={size}
-                  color={color}
-                />
-              )}>
-              Load all
-            </Button>
-          </ScrollView>
-        </>
-      )}
+                <View style={styles.collectionsWrapper}>
+                  {collections.slice(0, 4).map((collection, index) => (
+                    <Card key={index} style={styles.collectionCard}>
+                      <Card.Content>
+                        <View style={styles.collectionTopRow}>
+                          <FontAwesome6
+                            name={collection.isPublic ? "lock-open" : "lock"}
+                            size={22}
+                            color={collection.isPublic ? COLORS.primary : COLORS.myGrey}
+                            solid
+                          />
+
+                          <Text variant="titleLarge" style={styles.collectionLabel}>{collection.name}</Text>
+
+                          <FontAwesome6
+                            name="star"
+                            size={22}
+                            color={COLORS.lightBulb}
+                            solid
+                            style={styles.starIcon}
+                          />
+                        </View>
+
+                        <View style={styles.chipRow}>
+                          {collection.isPersonal && (
+                            <Chip style={styles.personalChip}>Personal</Chip>
+                          )}
+                          {collection.isCollectionVerified && (
+                            <Chip style={styles.verifiedChip}>Verified</Chip>
+                          )}
+                        </View>
+                      </Card.Content>
+                    </Card>
+                  ))}
+                </View>
+
+                <View style={{ marginTop: 24, marginBottom: 24 }}>
+                  <Button
+                    mode="contained"
+                    buttonColor={COLORS.primaryLighter}
+                    labelStyle={{ fontFamily: 'ABeeZee-Medium' }}
+                    style={styles.loadAllButton}
+                    onPress={handleLoadAllCollectionPress}
+                    contentStyle={{ flexDirection: 'row-reverse' }}
+                    icon={({ size, color }) => (
+                      <FontAwesome6
+                        name="arrow-right"
+                        size={size}
+                        color={color}
+                      />
+                    )}>
+                    Load all
+                  </Button>
+                </View>
+              </>
+            )}
+          </>
+        )}
+
+      </ScrollView>
+
+
       {/* FAB Button */}
       {isFocused && (
         <Portal>
@@ -302,7 +400,7 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
             onPress: () => setSnackbarVisible(false),
             textColor: COLORS.background,
           }}
-          style={{ backgroundColor: isError ? COLORS.error : COLORS.primary, marginBottom: "20%"}}
+          style={{ backgroundColor: isError ? COLORS.error : COLORS.primaryLighter, marginBottom: "20%" }}
         >
           <Text style={{ color: COLORS.lighter }}>{snackbarMessage}</Text>
         </Snackbar>
