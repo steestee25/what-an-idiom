@@ -33,6 +33,34 @@ const createCollection = async (collectionName, userEmail, isPublic, sourceLangu
     }
 };
 
+const getCollections = async (userEmail, sourceLanguage, targetLanguage) => {
+    const session = getDriver().session();
+
+    try {
+        const result = await session.run(
+            collectionQueries.getCollections,
+            { userEmail, sourceLanguage, targetLanguage }
+        );
+
+        const collections = result.records.map(record => ({
+            name: record.get("collectionName"),
+            isPublic: record.get("isPublic"),
+            createdByEmail: record.get("createdByEmail"),
+            isCollectionVerified: record.get("isCollectionVerified"),
+            isPersonal: record.get("isPersonal"),
+            sourceLanguage: record.get("srcLang"),
+            targetLanguage: record.get("tgtLang")
+        }));
+
+        return collections;
+    } catch (error) {
+        throw error;
+    } finally {
+        await session.close();
+    }
+};
+
 module.exports = {
     createCollection,
+    getCollections
 };
