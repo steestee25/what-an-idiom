@@ -4,9 +4,14 @@ import Vocabulary from '../app/(tabs)/vocabulary/vocabulary';
 import { Provider as PaperProvider } from 'react-native-paper';
 import { getVocabulary } from '../api/home/vocabulary';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { createCollection } from '../api/home/collection';
 
 jest.mock('../api/home/vocabulary', () => ({
   getVocabulary: jest.fn(),
+}));
+
+jest.mock('../api/home/collection', () => ({
+  createCollection: jest.fn(),
 }));
 
 jest.mock('@clerk/clerk-expo', () => ({
@@ -16,6 +21,25 @@ jest.mock('@clerk/clerk-expo', () => ({
 }));
 
 jest.mock('@expo/vector-icons/FontAwesome6', () => 'FontAwesome6');
+
+jest.mock('react-native-paper', () => {
+  const React = require('react');
+  const RN = jest.requireActual('react-native-paper');
+  const { Text } = require('react-native');
+
+  return {
+    ...RN,
+    FAB: (props: any) => <Text {...props}>MockFAB</Text>,
+  };
+});
+
+jest.mock('@react-navigation/native', () => {
+  const actualNav = jest.requireActual('@react-navigation/native');
+  return {
+    ...actualNav,
+    useIsFocused: jest.fn().mockReturnValue(true),
+  };
+});
 
 // Full mocked idiom response
 const mockIdioms = [
@@ -49,16 +73,23 @@ const renderWithProviders = () =>
   );
 
 describe('Vocabulary Screen', () => {
+  beforeAll(() => {
+    jest.spyOn(console, 'log').mockImplementation(() => { });
+    jest.spyOn(console, 'error').mockImplementation(() => { });
+  });
+
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
+  // Test that a loading state is shown when the component mounts
   test('shows loading state', async () => {
-    (getVocabulary as jest.Mock).mockReturnValue(new Promise(() => {})); // Never resolves
+    (getVocabulary as jest.Mock).mockReturnValue(new Promise(() => { })); // Never resolves
     const { getByText } = renderWithProviders();
     expect(getByText('Loading vocabulary...')).toBeTruthy();
   });
 
+  // Test that the component renders when data is returned
   test('renders idioms when data is returned', async () => {
     (getVocabulary as jest.Mock).mockResolvedValue(mockIdioms);
     const { getByText } = renderWithProviders();
@@ -66,6 +97,7 @@ describe('Vocabulary Screen', () => {
     await waitFor(() => expect(getByText('Call it a day')).toBeTruthy());
   });
 
+  // Test that the component renders an empty state when no idioms are returned
   test('renders empty state when no idioms', async () => {
     (getVocabulary as jest.Mock).mockResolvedValue([]);
     const { getByText } = renderWithProviders();
@@ -75,6 +107,7 @@ describe('Vocabulary Screen', () => {
     );
   });
 
+  // Test that navigation to IdiomDetail works when an idiom is pressed
   test('navigates to IdiomDetail when idiom is pressed', async () => {
     (getVocabulary as jest.Mock).mockResolvedValue(mockIdioms);
     const { getByText } = renderWithProviders();
@@ -89,6 +122,7 @@ describe('Vocabulary Screen', () => {
     });
   });
 
+  // Test that the "Load all" button navigates to AllIdioms
   test('navigates to AllIdioms when Load all is pressed', async () => {
     (getVocabulary as jest.Mock).mockResolvedValue(mockIdioms);
     const { getByText } = renderWithProviders();
@@ -102,4 +136,89 @@ describe('Vocabulary Screen', () => {
       idioms: mockIdioms,
     });
   });
+
+  // Test that the FAB opens a modal
+  test('FAB opens modal', async () => {
+    (getVocabulary as jest.Mock).mockResolvedValue(mockIdioms);
+    const { getByText } = renderWithProviders();
+
+    await waitFor(() => getByText('MockFAB'));
+    fireEvent.press(getByText('MockFAB'));
+
+  });
+
+  test('shows modal and creates a collection', async () => {
+    (getVocabulary as jest.Mock).mockResolvedValue(mockIdioms);
+    (createCollection as jest.Mock).mockResolvedValue({ message: 'OK' });
+
+    const { getByText, getByPlaceholderText, queryByText } = renderWithProviders();
+
+    // Wait for FAB to render and open modal
+    await waitFor(() => getByText('MockFAB'));
+    fireEvent.press(getByText('MockFAB'));
+
+    // Type collection name
+    const input = getByPlaceholderText('Enter collection name');
+    fireEvent.changeText(input, 'Test Collection');
+
+    // Submit the form
+    fireEvent.press(getByText('Confirm'));
+
+    await waitFor(() => expect(createCollection).toHaveBeenCalledWith(
+      'fake-token',
+      'Test Collection',
+      true,
+      'eng',
+      'ita'
+    ));
+
+    // Verify success snackbar
+    await waitFor(() =>
+      expect(getByText('Collection created successfully!')).toBeTruthy()
+    );
+  });
+
+  test('shows error snackbar if collection name is empty', async () => {
+    (getVocabulary as jest.Mock).mockResolvedValue(mockIdioms);
+
+    const { getByText } = renderWithProviders();
+
+    // Open modal
+    await waitFor(() => getByText('MockFAB'));
+    fireEvent.press(getByText('MockFAB'));
+
+    // Submit without entering a name
+    fireEvent.press(getByText('Confirm'));
+
+    // Verify error snackbar
+    await waitFor(() =>
+      expect(getByText('Please enter a collection name!')).toBeTruthy()
+    );
+
+    // createCollection should not be called
+    expect(createCollection).not.toHaveBeenCalled();
+  });
+
+  test('shows error snackbar on API failure', async () => {
+    (getVocabulary as jest.Mock).mockResolvedValue(mockIdioms);
+    (createCollection as jest.Mock).mockRejectedValue(new Error('API Error'));
+
+    const { getByText, getByPlaceholderText } = renderWithProviders();
+
+    // Open modal
+    await waitFor(() => getByText('MockFAB'));
+    fireEvent.press(getByText('MockFAB'));
+
+    // Enter name
+    fireEvent.changeText(getByPlaceholderText('Enter collection name'), 'Failing Collection');
+
+    // Submit
+    fireEvent.press(getByText('Confirm'));
+
+    // Wait for error snackbar
+    await waitFor(() =>
+      expect(getByText('Something went wrong while creating the collection.')).toBeTruthy()
+    );
+  });
+
 });

@@ -61,6 +61,30 @@ export const styles = StyleSheet.create({
     color: COLORS.secondary,
     top: '10%',
     paddingHorizontal: "13%"
-
   },
+  fabButton: {
+    position: 'absolute',
+    right: 16,
+    bottom: "16%",
+    backgroundColor: COLORS.primary,
+  },
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.5)',
+  },
+  modalContainerInner: {
+    width: '90%',
+    backgroundColor: COLORS.background,
+    padding: 20,
+    borderRadius: 12,
+  },
+  modalActionButtons: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 10,
+    marginTop: 30
+  }
+
 });
