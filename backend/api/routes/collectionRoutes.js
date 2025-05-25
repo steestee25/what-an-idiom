@@ -74,6 +74,89 @@ const router = express.Router();
  *                   type: string
  *                   example: "Neo4j query error: ..."
  */
+/**
+ * @swagger
+ * /collection/{sourceLanguage}/{targetLanguage}:
+ *   get:
+ *     summary: Retrieve collections for a given language pair (requires authentication)
+ *     description: >
+ *       This **protected** endpoint retrieves all idiom collections for the specified source and target language pair that the authenticated user has access to.
+ *       It includes public collections, the user's personal collections, and verified collections.
+ *       
+ *     tags:
+ *       - Collections
+ *     parameters:
+ *       - in: path
+ *         name: sourceLanguage
+ *         required: true
+ *         schema:
+ *           type: string
+ *           enum: [eng, ita]
+ *         description: The source language code.
+ *         example: "eng"
+ *       - in: path
+ *         name: targetLanguage
+ *         required: true
+ *         schema:
+ *           type: string
+ *           enum: [eng, ita]
+ *         description: The target language code.
+ *         example: "ita"
+ *     responses:
+ *       200:
+ *         description: A list of collections available to the user
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   name:
+ *                     type: string
+ *                     example: "Finance"
+ *                   sourceLanguage:
+ *                     type: string
+ *                     enum: [eng, ita]
+ *                     example: "eng"
+ *                   targetLanguage:
+ *                     type: string
+ *                     enum: [eng, ita]
+ *                     example: "ita"
+ *                   isPublic:
+ *                     type: boolean
+ *                     example: true
+ *                   isPersonal:
+ *                     type: boolean
+ *                     example: true
+ *                   isCollectionVerified:
+ *                     type: boolean
+ *                     example: true
+ *                   createdByEmail:
+ *                     type: string
+ *                     format: email
+ *                     example: "example@mail.com"
+ *       400:
+ *         description: Invalid parameters or missing data
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *                   example: "Invalid language codes"
+ *       500:
+ *         description: Internal server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *                   example: "Neo4j query error: ..."
+ */
 router.post('/createCollection', ClerkExpressRequireAuth({
   secretKey: process.env.CLERK_SECRET_KEY,
   onError: (error) => {
