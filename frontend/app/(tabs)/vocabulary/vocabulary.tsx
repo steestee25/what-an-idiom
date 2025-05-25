@@ -7,15 +7,17 @@
  * It includes logic for fetching idioms, handling loading state, and providing navigation for idiom details.
  */
 import React, { useEffect, useState } from 'react';
-import { View, ScrollView, ActivityIndicator, Image, TouchableOpacity } from 'react-native';
-import { Appbar, Text, Card, Button } from 'react-native-paper';
+import { View, ScrollView, ActivityIndicator, Image, TouchableOpacity, Modal } from 'react-native';
+import { Appbar, Text, Card, Button, FAB, Portal, TextInput, Snackbar } from 'react-native-paper';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import { COLORS } from "@/constants/theme";
 import { styles } from '../../../styles/vocabulary/vocabulary.styles';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuth } from '@clerk/clerk-expo';
 import { getVocabulary } from '../../../api/home/vocabulary';
+import { createCollection } from '../../../api/home/collection';
 import { Idiom } from '@/types/vocabulary/idiom';
+import { isLoading } from 'expo-font';
 
 type VocabularyScreenNavigationProp = NativeStackNavigationProp<any, any>;
 
@@ -29,6 +31,8 @@ type VocabularyScreenNavigationProp = NativeStackNavigationProp<any, any>;
  * - Renders a preview of the top 4 idioms.
  * - Allows navigation to a detailed idiom screen.
  * - Offers navigation to the full idioms list.
+ * - Allow users to create new idiom collections via a modal.
+ * - Shows feedback messages using a Snackbar.
  * 
  * @param {VocabularyScreenNavigationProp} navigation - React Navigation prop for stack navigation.
  * @returns {JSX.Element} A React element that represents the vocabulary list screen.
@@ -37,6 +41,13 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
   const [vocabulary, setVocabulary] = useState<Idiom[]>([]);
   const [loading, setLoading] = useState(true);
   const { getToken } = useAuth();
+  const [modalVisible, setModalVisible] = useState(false);
+  const [collectionName, setCollectionName] = useState('');
+  const [isPublic, setIsPublic] = useState(true); // true = public, false = private
+  const [snackbarVisible, setSnackbarVisible] = useState(false);
+  const [snackbarMessage, setSnackbarMessage] = useState('');
+  const [isCreatingCollection, setIsCreatingCollection] = useState(false);
+  const [isError, setIsError] = useState(false);
 
   {/* Fetches vocabulary data from API using user token and updates state.*/ }
   const handleFetch = async () => {
@@ -77,6 +88,39 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
       totalIdioms: vocabulary.length,
       idioms: vocabulary,
     });
+  };
+
+  const handleCreateCollection = async () => {
+
+    try {
+      const token = await getToken();
+      if (!collectionName) {
+        setSnackbarMessage('Please enter a collection name.');
+        setIsError(true);
+        setSnackbarVisible(true);
+
+        return;
+      }
+
+      setIsCreatingCollection(true);
+
+      console.log("Creating collection with name:", collectionName, "Visibility:", isPublic);
+      await createCollection(token, collectionName, isPublic, 'eng', 'ita');
+
+      setSnackbarMessage('Collection created successfully!');
+      setIsError(false);
+      setSnackbarVisible(true);
+
+      setModalVisible(false);
+      setCollectionName('');
+    } catch (error) {
+      setSnackbarMessage('Something went wrong while creating the collection.');
+      setIsError(true);
+      setSnackbarVisible(true);
+
+    } finally {
+      setIsCreatingCollection(false);
+    }
   };
 
 
@@ -158,6 +202,109 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
           </ScrollView>
         </>
       )}
+      {/* FAB Button */}
+      <Portal>
+        <FAB
+          style={styles.fabButton}
+          onPress={() => setModalVisible(true)}
+          icon="plus"
+          color={COLORS.background}
+        />
+
+      </Portal>
+      <Modal
+        transparent={true}
+        visible={modalVisible}
+        animationType="slide"
+        onRequestClose={() => setModalVisible(false)}
+      >
+        <View style={styles.modalContainer}>
+          <View style={styles.modalContainerInner}>
+            <Text variant='headlineSmall' style={{ marginBottom: 16 }}>Create Collection</Text>
+
+            {/* Collection Name Input */}
+            <Text variant="titleMedium" style={{ marginBottom: 6 }}>Collection Name</Text>
+            <TextInput
+              placeholder="Enter collection name"
+              value={collectionName}
+              onChangeText={setCollectionName}
+              mode="outlined"
+              style={{
+              }}
+            />
+
+            {/* Visibility Selector */}
+            <Text variant="titleMedium" style={{ marginBottom: 6, marginTop: 25 }}>Visibility</Text>
+            <View style={{ flexDirection: 'row', marginBottom: 16 }}>
+              <TouchableOpacity
+                onPress={() => setIsPublic(true)}
+                style={{
+                  paddingVertical: 8,
+                  paddingHorizontal: 16,
+                  borderRadius: 20,
+                  backgroundColor: isPublic ? COLORS.primary : COLORS.evenLighter,
+                  borderWidth: isPublic === false ? 1 : 0,
+                  borderColor: isPublic === false ? COLORS.myGrey : COLORS.primary,
+                  marginRight: 8,
+                }}
+              >
+                <Text style={{ color: isPublic ? COLORS.background : COLORS.myGrey }}>Public</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={() => setIsPublic(false)}
+                style={{
+                  paddingVertical: 8,
+                  paddingHorizontal: 16,
+                  borderRadius: 20,
+                  backgroundColor: isPublic === false ? COLORS.primary : COLORS.evenLighter,
+                  borderWidth: isPublic === true ? 1 : 0,
+                  borderColor: isPublic === false ? COLORS.primary : COLORS.myGrey,
+                }}
+              >
+                <Text style={{ color: isPublic === false ? COLORS.background : COLORS.myGrey }}>Private</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Action Buttons */}
+            <View style={styles.modalActionButtons}>
+              <Button mode="outlined" onPress={() => setModalVisible(false)}>
+                Close
+              </Button>
+              <Button
+                mode="contained"
+                disabled={isCreatingCollection}
+                onPress={async () => { handleCreateCollection() }}
+              >
+                {isCreatingCollection ? (
+                  <ActivityIndicator size="small" color={COLORS.lighter} />
+                ) : (
+                  "Confirm"
+                )}
+              </Button>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Portal>
+        {/* Snackbar for feedback messages */}
+        <Snackbar
+          visible={snackbarVisible}
+          onDismiss={() => setSnackbarVisible(false)}
+          duration={5000}
+          action={{
+            label: 'Close',
+            onPress: () => setSnackbarVisible(false),
+            textColor: COLORS.background,
+          }}
+          style={{ backgroundColor: isError ? COLORS.error : COLORS.primary, marginBottom: "20%" }}
+        >
+          <Text style={{ color: COLORS.lighter }}>{snackbarMessage}</Text>
+        </Snackbar>
+
+      </Portal>
+
     </View>
   );
 }

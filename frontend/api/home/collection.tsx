@@ -11,7 +11,7 @@
  */
 export async function createCollection(token: string | null, collectionName: string | null, isPublic: boolean | null, sourceLanguage: string | null, targetLanguage: string | null) {
   try {
-    const serverUrl = process.env.EXPO_PUBLIC_REACT_APP_API_URL_LOCAL;
+    const serverUrl = process.env.EXPO_PUBLIC_REACT_APP_API_URL;
     const response = await fetch(`${serverUrl}/collection/createCollection`, {
       method: "POST",
       headers: {
@@ -26,7 +26,7 @@ export async function createCollection(token: string | null, collectionName: str
       }),
     });
     console.log("error", response);
-
+    
     if (!response.ok) {
       throw new Error(`Network response was not ok: ${response.status}`);
     }
