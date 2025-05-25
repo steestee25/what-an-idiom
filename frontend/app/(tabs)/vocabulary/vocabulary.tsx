@@ -18,6 +18,7 @@ import { getVocabulary } from '../../../api/home/vocabulary';
 import { createCollection } from '../../../api/home/collection';
 import { Idiom } from '@/types/vocabulary/idiom';
 import { isLoading } from 'expo-font';
+import { useIsFocused } from '@react-navigation/native';
 
 type VocabularyScreenNavigationProp = NativeStackNavigationProp<any, any>;
 
@@ -48,6 +49,7 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
   const [snackbarMessage, setSnackbarMessage] = useState('');
   const [isCreatingCollection, setIsCreatingCollection] = useState(false);
   const [isError, setIsError] = useState(false);
+  const isFocused = useIsFocused();
 
   {/* Fetches vocabulary data from API using user token and updates state.*/ }
   const handleFetch = async () => {
@@ -95,7 +97,7 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
     try {
       const token = await getToken();
       if (!collectionName) {
-        setSnackbarMessage('Please enter a collection name.');
+        setSnackbarMessage('Please enter a collection name!');
         setIsError(true);
         setSnackbarVisible(true);
 
@@ -203,15 +205,17 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
         </>
       )}
       {/* FAB Button */}
-      <Portal>
-        <FAB
-          style={styles.fabButton}
-          onPress={() => setModalVisible(true)}
-          icon="plus"
-          color={COLORS.background}
-        />
-
-      </Portal>
+      {isFocused && (
+        <Portal>
+          <FAB
+            style={styles.fabButton}
+            onPress={() => setModalVisible(true)}
+            icon="plus"
+            color={COLORS.background}
+          />
+        </Portal>
+      )}
+      
       <Modal
         transparent={true}
         visible={modalVisible}
