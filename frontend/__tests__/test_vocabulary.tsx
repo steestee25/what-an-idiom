@@ -2,9 +2,9 @@ import React from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import Vocabulary from '../app/(tabs)/vocabulary/vocabulary';
 import { Provider as PaperProvider } from 'react-native-paper';
-import { getVocabulary } from '../api/home/vocabulary';
+import { getVocabulary } from '../api/vocabulary/vocabulary';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { createCollection, getCollections } from '../api/home/collection';
+import { createCollection, getCollections } from '../api/vocabulary/collection';
 
 jest.mock('../api/home/vocabulary', () => ({
   getVocabulary: jest.fn(),

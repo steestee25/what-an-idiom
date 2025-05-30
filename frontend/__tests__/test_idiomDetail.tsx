@@ -4,7 +4,7 @@ import IdiomDetail from '../app/(tabs)/home/idiomDetail';
 import { useAuth } from '@clerk/clerk-expo';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { fetchTranslation, fetchMoreContexts } from '../api/home/translation';
-import { addIdiomVocabulary } from '../api/home/vocabulary';
+import { addIdiomVocabulary } from '../api/vocabulary/vocabulary';
 import { Provider as PaperProvider } from 'react-native-paper';
 import { COLORS } from '@/constants/theme';
 
