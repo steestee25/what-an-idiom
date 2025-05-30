@@ -81,6 +81,7 @@ const renderWithProviders = () =>
     );
 
 describe('AllCollections Screen', () => {
+    // Test that collections passed through route params are rendered
     it('renders collections passed through route params', async () => {
         const { getByText } = renderWithProviders();
 
@@ -89,6 +90,7 @@ describe('AllCollections Screen', () => {
         });
     });
 
+    // Test that all collections are rendered correctly after loading
     it('renders all collections correctly after loading', async () => {
         const { getByText, queryByText } = renderWithProviders();
 
@@ -101,6 +103,7 @@ describe('AllCollections Screen', () => {
         expect(getByText('Food')).toBeTruthy();
     });
 
+    // Test that collections are filtered based on search query
     it('filters collections based on search query', async () => {
         const { getByPlaceholderText, queryByText } = renderWithProviders();
         const searchInput = getByPlaceholderText('Search collections...');
@@ -114,6 +117,7 @@ describe('AllCollections Screen', () => {
         });
     });
 
+    // Test that empty state message is shown when no collections match search
     it('shows empty state illustration when no collections match', async () => {
         const { getByPlaceholderText, getByText } = renderWithProviders();
         const searchInput = getByPlaceholderText('Search collections...');
@@ -125,6 +129,7 @@ describe('AllCollections Screen', () => {
         });
     });
 
+    // Test that correct filtered count of collections is displayed
     it('shows correct count of filtered collections', async () => {
         const { getByText, getByPlaceholderText } = renderWithProviders();
 

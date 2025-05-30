@@ -26,7 +26,6 @@ jest.mock('react-native-paper', () => {
   };
 });
 
-
 // Mock idiom data
 const mockIdioms = [
   {
@@ -70,36 +69,44 @@ const renderWithProviders = () =>
   );
 
 describe('AllIdioms Screen', () => {
+  // Test if the idiom from props is rendered correctly
   it('renders idioms passed through route params', async () => {
     const { getByText } = renderWithProviders();
 
+    // Check if the idiom is rendered
     await waitFor(() => {
       expect(getByText('Call it a day')).toBeTruthy();
     });
   });
 
+  // Test if search input correctly filters the idioms
   it('filters idioms based on search input', async () => {
     const { getByPlaceholderText, queryByText } = renderWithProviders();
     const searchInput = getByPlaceholderText('Search idioms...');
 
+    // Filter should match the idiom
     fireEvent.changeText(searchInput, 'call');
     await waitFor(() => {
       expect(queryByText('Call it a day')).toBeTruthy();
     });
 
+    // Filter should return no results
     fireEvent.changeText(searchInput, 'nonexistent');
     await waitFor(() => {
       expect(queryByText('Call it a day')).toBeNull();
     });
   });
 
+  // Test navigation to the IdiomDetail screen on idiom press
   it('navigates to IdiomDetail on idiom press', async () => {
     const { getByText } = renderWithProviders();
 
+    // Find and press the idiom
     const idiomItem = await waitFor(() => getByText('Call it a day'));
 
     fireEvent.press(idiomItem);
 
+    // Expect navigation to be triggered with correct parameters
     expect(mockNavigate).toHaveBeenCalledWith('IdiomDetail', {
       idiom: mockIdioms[0],
       idiomIndex: 0,
@@ -107,10 +114,11 @@ describe('AllIdioms Screen', () => {
     });
   });
 
+  // Test if loading spinner message appears initially 
   it('displays loading spinner initially', async () => {
     const { getByText, queryByText } = renderWithProviders();
 
-    expect(queryByText('Loading all idioms...')).toBeNull(); 
+    expect(queryByText('Loading all idioms...')).toBeNull();
     await waitFor(() => {
       expect(getByText('Call it a day')).toBeTruthy();
     });

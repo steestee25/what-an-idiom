@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
-import Home from '../app/(tabs)/home/home'; 
+import Home from '../app/(tabs)/home/home';
 
 jest.mock('@expo/vector-icons/FontAwesome6', () => 'FontAwesome6');
 jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => 'MaterialCommunityIcons');
@@ -21,12 +21,14 @@ describe('Home Component', () => {
     mockNavigate.mockClear();
   });
 
+  // Test should render the initial view (non-editing mode)
   test('renders initial state correctly', () => {
     const { getByText } = render(<Home />);
     // When not editing, the placeholder text should be visible
     expect(getByText('Insert idiomatic expression...')).toBeTruthy();
   });
 
+  // Test shows that tapping the placeholder enters editing mode and shows TextInput
   test('tapping the placeholder toggles editing mode and shows TextInput', () => {
     const { getByText, getByTestId } = render(<Home />);
     // Tap the placeholder to switch into editing mode
@@ -35,6 +37,7 @@ describe('Home Component', () => {
     expect(getByTestId('idiom-input')).toBeTruthy();
   });
 
+  // Test shows that submitting input with less than 3 characters triggers a snackbar error
   test('submitting input with less than 3 characters shows snackbar', async () => {
     const { getByText, getByTestId, queryByText } = render(<Home />);
     fireEvent.press(getByText('Insert idiomatic expression...'));
@@ -50,6 +53,7 @@ describe('Home Component', () => {
     });
   });
 
+  // Test shows that valid input should trigger navigation to the IdiomDetail screen
   test('submitting valid input navigates to IdiomDetail', async () => {
     const { getByText, getByTestId } = render(<Home />);
     fireEvent.press(getByText('Insert idiomatic expression...'));
@@ -65,9 +69,10 @@ describe('Home Component', () => {
     });
   });
 
+  // Test shows that pressing the back button clears input and exits editing mode
   test('back button clears input and toggles out of editing mode', () => {
     const { getByText, getByTestId, queryByTestId } = render(<Home />);
-    
+
     // Start editing mode by pressing the placeholder
     fireEvent.press(getByText('Insert idiomatic expression...'));
     const textInput = getByTestId('idiom-input');

@@ -124,6 +124,7 @@ describe('Vocabulary Screen', () => {
     );
   });
 
+  // Test that snackbar is shown when collections fetch fails
   test('shows error snackbar on collection fetch failure', async () => {
     (getVocabulary as jest.Mock).mockResolvedValue(mockIdioms);
     (getCollections as jest.Mock).mockRejectedValue(new Error('Fetch failed'));
@@ -165,6 +166,7 @@ describe('Vocabulary Screen', () => {
     });
   });
 
+  // Test that "Load all" for collections navigates to AllCollections screen
   test('navigates to AllCollections when Load all is pressed', async () => {
     //(getVocabulary as jest.Mock).mockResolvedValue(mockIdioms);
     (getCollections as jest.Mock).mockResolvedValue(mockCollections);
@@ -181,6 +183,7 @@ describe('Vocabulary Screen', () => {
     });
   });
 
+  // Test that collection chips are shown for personal and verified flags
   test('renders collection chips for personal and verified flags', async () => {
     (getVocabulary as jest.Mock).mockResolvedValue([]);
     (getCollections as jest.Mock).mockResolvedValue([
@@ -204,6 +207,7 @@ describe('Vocabulary Screen', () => {
 
   });
 
+  // Test that collection is created successfully from modal
   test('shows modal and creates a collection', async () => {
     (getVocabulary as jest.Mock).mockResolvedValue(mockIdioms);
     (createCollection as jest.Mock).mockResolvedValue({ message: 'OK' });
@@ -235,6 +239,7 @@ describe('Vocabulary Screen', () => {
     );
   });
 
+  // Test that error snackbar is shown if name is empty
   test('shows error snackbar if collection name is empty', async () => {
     (getVocabulary as jest.Mock).mockResolvedValue(mockIdioms);
 
@@ -256,6 +261,7 @@ describe('Vocabulary Screen', () => {
     expect(createCollection).not.toHaveBeenCalled();
   });
 
+  // Test that snackbar is shown when collection creation API fails
   test('shows error snackbar on API failure', async () => {
     (getVocabulary as jest.Mock).mockResolvedValue(mockIdioms);
     (createCollection as jest.Mock).mockRejectedValue(new Error('API Error'));
