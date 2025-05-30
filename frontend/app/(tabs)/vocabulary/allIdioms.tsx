@@ -1,164 +1,104 @@
-
 /**
  * @module AllIdioms
- * @description This module renders a screen displaying a list of idiomatic expressions passed via navigation.
- * Users can search, scroll, and tap on any idiom to navigate to its detail view.
- * 
- * It includes search filtering, loading feedback, and list rendering.
- */
-import React, { useEffect, useState } from 'react';
-import { View, ScrollView, ActivityIndicator, Image, TouchableOpacity } from 'react-native';
-import { Appbar, Text, Card, Searchbar, FAB, Chip } from 'react-native-paper';
-import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
-import { COLORS } from "@/constants/theme";
-import { Idiom } from '@/types/vocabulary/idiom';
-import { styles } from '../../../styles/vocabulary/allIdioms.styles';
-
-/**
- * @function AllIdioms
- * AllIdioms component that renders a searchable list of idiomatic expressions.
- * 
  * @description
- * This screen provides functionality for:
- * - Displaying a list of idioms received via route parameters.
- * - Searching idioms using a search bar.
- * - Navigating to a detail view of a selected idiom.
- * 
- * 
- * @param {object} props - Navigation and route props passed by React Navigation.
- * @returns {JSX.Element} A React element representing the idioms list screen.
+ * This screen displays all idioms the user has saved.
+ * It utilizes a reusable `SearchableListScreen` component to provide:
+ * - A search bar for filtering idioms.
+ * - A scrollable list of idioms.
+ * - A loading indicator while data is initializing.
+ * - An illustration when no idioms are found or matched.
+ *
+ * It listens for idiom data passed through navigation params and filters them
+ * in real time based on user input in the search bar.
+ *
+ * @param {object} route - React Navigation route object containing passed params.
+ * @param {object} navigation - React Navigation navigation object for stack navigation.
+ * @returns {JSX.Element} A screen displaying all user idioms with search capabilities.
  */
+
+import React, { useEffect, useState } from 'react';
+import { TouchableOpacity, View } from 'react-native';
+import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
+import { Text, Card } from 'react-native-paper';
+import { Idiom } from '@/types/vocabulary/idiom';
+import { SearchableListScreen } from '../vocabulary/searchableListScreen';
+import { styles } from '../../../styles/vocabulary/allIdioms.styles';
+import { COLORS } from '@/constants/theme';
+
 export default function AllIdioms({ route, navigation }: { route: any; navigation: any }) {
-
   const [idioms, setIdioms] = useState<Idiom[]>([]);
-  const [filteredIdioms, setFilteredIdioms] = useState<Idiom[]>([]);
-
+  const [filtered, setFiltered] = useState<Idiom[]>([]);
+  const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
 
-  {/* Initializes idioms from navigation route parameters.
-   * Sets the initial list and filtered list of idioms. */}
+  /**
+   * @description
+   * Initializes the idiom list using navigation params.
+   * When idioms are available in `route.params`, set them as both
+   * the full list and the initially filtered list.
+   */
   useEffect(() => {
     if (route.params?.idioms) {
-      const idiomList = route.params.idioms as Idiom[];
-      setIdioms(idiomList);
-      setFilteredIdioms(idiomList);
+      const list = route.params.idioms;
+      setIdioms(list);
+      setFiltered(list);
       setLoading(false);
     }
   }, [route.params?.idioms]);
 
-  {/* Filters idioms whenever the search query or idioms list changes.  */ }
-  useEffect(() => {
-    if (searchQuery) {
-      const filtered = idioms.filter(idiom =>
-        idiom.idiom.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-      setFilteredIdioms(filtered);
-    } else {
-      setFilteredIdioms(idioms);
-    }
-  }, [searchQuery, idioms]);
-
   /**
-  * Navigates to the idiom detail screen for the selected idiom.
-  * 
-  * @param {string} idiom - The idiom string.
-  * @param {number} index - Index of the idiom in the list.
-  * @param {Idiom} item - The idiom object.
-  */
-  const handleIdiomPress = (idiom: string, index: number, item: Idiom) => {
-    navigation.navigate('IdiomDetail', {
-      idiom: item,
-      idiomIndex: index,
-      source: 'allIdioms'
-    })
-  };
-
-  if (loading) {
-    return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" color={COLORS.primary} />
-        <Text style={{ marginTop: 12 }}>Loading all idioms...</Text>
-      </View>
+   * @description
+   * Updates the filtered list of idioms in real-time as the
+   * search query changes. Case-insensitive match on idiom name.
+   */
+  useEffect(() => {
+    setFiltered(
+      query ? idioms.filter(i => i.idiom.toLowerCase().includes(query.toLowerCase())) : idioms
     );
-  }
+  }, [query, idioms]);
+
+   /**
+   * @function renderItem
+   * @description
+   * Renders each idiom item in a styled Card. Tapping an item navigates
+   * to the idiom detail screen.
+   *
+   * @param {Idiom} item - Idiom object to render.
+   * @param {number} index - Index of the idiom in the list.
+   * @returns {JSX.Element} Rendered idiom card.
+   */
+  const renderItem = (item: Idiom, index: number) => (
+    <Card key={item.idiom} style={styles.idiomCard}>
+      <Card.Content>
+        <TouchableOpacity
+          onPress={() => navigation.navigate('IdiomDetail', {
+            idiom: item,
+            idiomIndex: index,
+            source: 'allIdioms'
+          })}
+          activeOpacity={0.7}
+          style={styles.idiomRow}
+        >
+          <View style={styles.singleIdiom} />
+          <Text style={styles.idiomText}>{item.idiom}</Text>
+          <FontAwesome6 name="star" size={22} color={COLORS.lightBulb} style={{ marginRight: 8 }} solid />
+        </TouchableOpacity>
+      </Card.Content>
+    </Card>
+  );
 
   return (
-    <View style={styles.container}>
-      {/* Header */}
-      <Appbar.Header>
-        <Appbar.BackAction onPress={() => navigation.goBack()} />
-        <Appbar.Content
-          title="Your idioms"
-          titleStyle={[styles.headerTitle]}
-        />
-      </Appbar.Header>
-
-      {/* Search Bar */}
-      <View style={styles.searchBarContainer}>
-        <Searchbar
-          placeholder="Search idioms..."
-          onChangeText={setSearchQuery}
-          value={searchQuery}
-          style={styles.searchBar}
-          inputStyle={{ fontFamily: 'ABeeZee-Medium' }}
-          icon={() => (
-            <FontAwesome6
-              name="magnifying-glass"
-              size={20}
-              color={COLORS.secondary}
-              style={{ marginLeft: 10 }}
-              solid
-            />
-          )}
-
-        />
-      </View>
-
-      {/* Results Info */}
-      <View style={styles.resultsContainer}>
-        <Text style={{ color: COLORS.secondary, fontSize: 14 }}>
-          <Chip style={styles.chip}>
-            <Text style={styles.chipText}>Showing {filteredIdioms.length} of {idioms.length} idioms</Text>
-          </Chip>
-        </Text>
-      </View>
-
-      {/* Idioms List */}
-      {filteredIdioms.length > 0 ? (
-        <ScrollView contentContainerStyle={styles.idiomsListContainer}>
-          <Card style={styles.idiomCard}>
-            <Card.Content>
-              {filteredIdioms.map((item, index) => (
-                <TouchableOpacity
-                  key={item.idiom}
-                  onPress={() => handleIdiomPress(item.idiom, index, item)}
-                  activeOpacity={0.7}
-                  style={styles.idiomRow}
-                >
-                  <View style={styles.singleIdiom} />
-                  <Text style={styles.idiomText}>{item.idiom}</Text>
-                  <FontAwesome6 name="star" size={22} color={COLORS.lightBulb} style={{ marginRight: 8 }} solid />
-                </TouchableOpacity>
-              ))}
-            </Card.Content>
-          </Card>
-        </ScrollView>
-
-      ) : (
-        <View style={styles.illustrationContainer}>
-          {/* No Results Illustration */}
-          <Image
-            source={require('../../../assets/images/vocabulary/noResults.png')}
-            style={styles.illustration}
-            resizeMode="contain"
-          />
-          <Text variant="headlineSmall" style={styles.noIdiomsText}>
-            No idioms match your search!
-          </Text>
-        </View>
-      )}
-
-    </View>
+    <SearchableListScreen
+      title="Your idioms"
+      data={filtered}
+      total={idioms.length}
+      searchQuery={query}
+      onSearch={setQuery}
+      isLoading={loading}
+      renderItem={renderItem}
+      emptyMessage="No idioms match your search!"
+      illustrationSource={require('../../../assets/images/vocabulary/noResults.png')}
+      navigation={navigation}
+    />
   );
 }

@@ -1,159 +1,124 @@
 /**
  * @module AllCollections
- * @description This module renders a screen displaying a list of vocabulary collections passed via navigation.
- * Users can view public/private, personal, and verified status of each collection.
- * 
- * It includes search filtering, loading feedback, and list rendering.
+ * @description
+ * This screen displays all idiom collections associated with the user.
+ * It features a search bar to filter collections by name and a dynamic list view
+ * powered by the shared `SearchableListScreen` component.
+ *
+ * Each collection shows whether it's public/private, verified, and/or personal
+ * using icons and chips. The data is passed from a previous screen through
+ * React Navigation params.
+ *
+ * @returns {JSX.Element} A searchable list of idiom collections.
  */
 
 import React, { useEffect, useState } from 'react';
-import { View, ScrollView, ActivityIndicator, Image } from 'react-native';
-import { Appbar, Text, Card, Chip, Searchbar } from 'react-native-paper';
-import { useRoute, useNavigation } from '@react-navigation/native';
+import { View } from 'react-native';
+import { Card, Chip, Text } from 'react-native-paper';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { SearchableListScreen } from '../vocabulary/searchableListScreen';
 import { COLORS } from '@/constants/theme';
 import { styles } from '../../../styles/vocabulary/allCollections.styles';
-import { RouteProp } from '@react-navigation/native';
 import { AllCollectionsRouteParams } from '@/types/vocabulary/collections';
-/**
- * @function AllCollections
- * AllCollections component that renders a searchable list of vocabulary collections.
- *
- * @description
- * This screen provides functionality for:
- * - Displaying a list of collections passed through route parameters.
- * - Searching collections by name.
- *
- * @returns {JSX.Element} A React element representing the collections list screen.
- */
+
 export default function AllCollections() {
-    const navigation = useNavigation();
-    const route = useRoute<RouteProp<{ params: AllCollectionsRouteParams }, 'params'>>();
-    const { collections = [], totalCollections = 0 } = route.params || {};
+  const navigation = useNavigation();
+  const route = useRoute<RouteProp<{ params: AllCollectionsRouteParams }, 'params'>>();
+  const { collections = [], totalCollections = 0 } = route.params || {};
 
-    const [filteredCollections, setFilteredCollections] = useState(collections);
-    const [searchQuery, setSearchQuery] = useState('');
-    const [loading, setLoading] = useState(true);
+  const [filteredCollections, setFilteredCollections] = useState(collections);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        if (collections.length) {
-            setFilteredCollections(collections);
-            setLoading(false);
-        }
-    }, [collections]);
-
-    useEffect(() => {
-        if (searchQuery) {
-            const filtered = collections.filter(collection =>
-                collection.name.toLowerCase().includes(searchQuery.toLowerCase())
-            );
-            setFilteredCollections(filtered);
-        } else {
-            setFilteredCollections(collections);
-        }
-    }, [searchQuery, collections]);
-
-    if (loading) {
-        return (
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                <ActivityIndicator size="large" color={COLORS.primary} />
-                <Text style={{ marginTop: 12 }}>Loading all collections...</Text>
-            </View>
-        );
+  /**
+   * @description
+   * Initializes the filtered collection list once collections are loaded
+   * and turns off the loading state.
+   */
+  useEffect(() => {
+    if (collections.length) {
+      setFilteredCollections(collections);
+      setLoading(false);
     }
+  }, [collections]);
 
-    return (
-        <View style={styles.container}>
-            {/* Header */}
-            <Appbar.Header>
-                <Appbar.BackAction onPress={() => navigation.goBack()} />
-                <Appbar.Content title="Your Collections" titleStyle={styles.headerTitle} />
-            </Appbar.Header>
-
-            {/* Search Bar */}
-            <View style={styles.searchBarContainer}>
-                <Searchbar
-                    placeholder="Search collections..."
-                    onChangeText={setSearchQuery}
-                    value={searchQuery}
-                    style={styles.searchBar}
-                    inputStyle={{ fontFamily: 'ABeeZee-Medium' }}
-                    icon={() => (
-                        <FontAwesome6
-                            name="magnifying-glass"
-                            size={20}
-                            color={COLORS.secondary}
-                            style={{ marginLeft: 10 }}
-                            solid
-                        />
-                    )}
-                />
-            </View>
-
-            {/* Results Info */}
-            <View style={styles.resultsContainer}>
-                <Text style={{ color: COLORS.secondary, fontSize: 14 }}>
-                    <Chip style={styles.chip}>
-                        <Text style={styles.chipText}>
-                            Showing {filteredCollections.length} of {totalCollections} collections
-                        </Text>
-                    </Chip>
-                </Text>
-            </View>
-
-            {/* Collections List */}
-            {filteredCollections.length > 0 ? (
-                <ScrollView contentContainerStyle={styles.collectionsListContainer}>
-                    {filteredCollections.map((collection, index) => (
-                        <Card key={index} style={styles.collectionCard}>
-                            <Card.Content>
-                                <View style={styles.collectionTopRow}>
-                                    <FontAwesome6
-                                        name={collection.isPublic ? "lock-open" : "lock"}
-                                        size={22}
-                                        color={collection.isPublic ? COLORS.primary : COLORS.myGrey}
-                                        solid
-                                    />
-                                    <Text variant="titleLarge" style={styles.collectionLabel}>
-                                        {collection.name}
-                                    </Text>
-                                    <FontAwesome6
-                                        name="star"
-                                        size={22}
-                                        color={COLORS.lightBulb}
-                                        solid
-                                        style={styles.starIcon}
-                                    />
-                                </View>
-
-                                <View style={styles.chipRow}>
-                                    {collection.isPersonal && (
-                                        <Chip style={styles.personalChip}>
-                                            <Text style={styles.personalChipText}>Personal</Text>
-                                        </Chip>
-                                    )}
-                                    {collection.isCollectionVerified && (
-                                        <Chip style={styles.verifiedChip}>
-                                            <Text style={styles.verifiedChipText}>Verified</Text>
-                                        </Chip>
-                                    )}
-                                </View>
-                            </Card.Content>
-                        </Card>
-                    ))}
-                </ScrollView>
-            ) : (
-                <View style={styles.illustrationContainer}>
-                    <Image
-                        source={require('../../../assets/images/vocabulary/noResults.png')}
-                        style={styles.illustration}
-                        resizeMode="contain"
-                    />
-                    <Text variant="headlineSmall" style={styles.noCollectionsText}>
-                        No collections match your search!
-                    </Text>
-                </View>
-            )}
-        </View>
+  /**
+  * @description
+  * Filters the collection list in real-time based on the user's search query.
+  */
+  useEffect(() => {
+    setFilteredCollections(
+      searchQuery
+        ? collections.filter(collection =>
+          collection.name.toLowerCase().includes(searchQuery.toLowerCase())
+        )
+        : collections
     );
+  }, [searchQuery, collections]);
+
+  /**
+   * @function renderItem
+   * @description
+   * Renders an individual collection card with metadata such as:
+   * - Public/Private icon
+   * - Name of the collection
+   * - "Personal" and "Verified" chips
+   *
+   * @param {object} collection - The collection object to render.
+   * @param {number} index - Index of the collection in the list.
+   * @returns {JSX.Element} A styled collection card.
+   */
+  const renderItem = (collection: any, index: number) => (
+    <Card key={index} style={styles.collectionCard}>
+      <Card.Content>
+        <View style={styles.collectionTopRow}>
+          <FontAwesome6
+            name={collection.isPublic ? "lock-open" : "lock"}
+            size={22}
+            color={collection.isPublic ? COLORS.primary : COLORS.myGrey}
+            solid
+          />
+          <Text variant="titleLarge" style={styles.collectionLabel}>
+            {collection.name}
+          </Text>
+          <FontAwesome6
+            name="star"
+            size={22}
+            color={COLORS.lightBulb}
+            solid
+            style={styles.starIcon}
+          />
+        </View>
+
+        <View style={styles.chipRow}>
+          {collection.isPersonal && (
+            <Chip style={styles.personalChip}>
+              <Text style={styles.personalChipText}>Personal</Text>
+            </Chip>
+          )}
+          {collection.isCollectionVerified && (
+            <Chip style={styles.verifiedChip}>
+              <Text style={styles.verifiedChipText}>Verified</Text>
+            </Chip>
+          )}
+        </View>
+      </Card.Content>
+    </Card>
+  );
+
+  return (
+    <SearchableListScreen
+      title="Your Collections"
+      data={filteredCollections}
+      total={totalCollections}
+      searchQuery={searchQuery}
+      onSearch={setSearchQuery}
+      isLoading={loading}
+      renderItem={renderItem}
+      emptyMessage="No collections match your search!"
+      illustrationSource={require('../../../assets/images/vocabulary/noResults.png')}
+      navigation={navigation}
+    />
+  );
 }
