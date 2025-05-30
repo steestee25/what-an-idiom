@@ -180,7 +180,7 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
           <View style={styles.illustrationContainer}>
             {/* Illustration when no idioms or collections are present */}
             <Image
-              source={require('../../../assets/images/vocabulary/noIdioms.png')}
+              source={require('../../../assets/images/vocabulary/noResults.png')}
               style={styles.illustration}
               resizeMode="contain"
             />

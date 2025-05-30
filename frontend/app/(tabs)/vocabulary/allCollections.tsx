@@ -145,7 +145,7 @@ export default function AllCollections() {
             ) : (
                 <View style={styles.illustrationContainer}>
                     <Image
-                        source={require('../../../assets/images/vocabulary/noIdioms.png')}
+                        source={require('../../../assets/images/vocabulary/noResults.png')}
                         style={styles.illustration}
                         resizeMode="contain"
                     />
