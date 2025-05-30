@@ -3,6 +3,7 @@ const neo4j = require('neo4j-driver');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 const { translationSchema, moreContextsSchema } = require('../schemas/idiom');
 
+// Mock external dependencies
 jest.mock('neo4j-driver');
 jest.mock('@google/generative-ai');
 
@@ -12,6 +13,7 @@ describe('translate', () => {
   let mockModel;
   let mockAIClient;
 
+  // Initialize mocks before running tests
   beforeAll(() => {
     // Mock Neo4j driver and session
     mockSession = { run: jest.fn(), close: jest.fn() };
@@ -24,6 +26,7 @@ describe('translate', () => {
     GoogleGenerativeAI.mockImplementation(() => mockAIClient);
   });
 
+  // Reset mocks and environment variables before each test
   beforeEach(() => {
     jest.clearAllMocks();
     delete process.env.NEO4J_URI;
@@ -33,6 +36,7 @@ describe('translate', () => {
     _resetClientsForTest();
   });
 
+  // Test that a translation is returned from Neo4j when available
   it('returns Neo4j translation when available', async () => {
     const fakeResult = {
       isIdiom: true,
@@ -43,7 +47,7 @@ describe('translate', () => {
       targetLanguage: 'it',
       translations: [],
     };
-    // Mock record
+    // Mock Neo4j query result with one record
     mockSession.run.mockResolvedValue({ records: [{ get: () => fakeResult }] });
 
     const result = await translate('break a leg');
@@ -54,8 +58,11 @@ describe('translate', () => {
     expect(mockAIClient.getGenerativeModel).not.toHaveBeenCalled();
   });
 
+  // Test that Gemini API is called when no Neo4j result is found
   it('falls back to Gemini API when no Neo4j records', async () => {
     mockSession.run.mockResolvedValue({ records: [] });
+
+    // Mock Gemini AI response with translation
     const aiResponse = { response: { text: () => JSON.stringify([{ translation: 'In bocca al lupo' }]) } };
     mockModel.generateContent.mockResolvedValue(aiResponse);
 
@@ -71,6 +78,7 @@ describe('translate', () => {
     expect(mockSession.close).toHaveBeenCalled();
   });
 
+  // Test that an error is thrown on Neo4J query failure
   it('throws error on Neo4j query failure', async () => {
     mockSession.run.mockRejectedValue(new Error('DB fail'));
 
@@ -78,6 +86,7 @@ describe('translate', () => {
     expect(mockSession.close).toHaveBeenCalled();
   });
 
+  // Test that an error is thrown on Gemini API failure
   it('throws error on Gemini API failure', async () => {
     mockSession.run.mockResolvedValue({ records: [] });
     mockModel.generateContent.mockRejectedValue(new Error('AI fail'));
@@ -91,18 +100,21 @@ describe('moreContexts', () => {
   let mockModel;
   let mockAIClient;
 
+  // Initialize mocks before running tests
   beforeAll(() => {
     mockModel = { generateContent: jest.fn() };
     mockAIClient = { getGenerativeModel: jest.fn(() => mockModel) };
     GoogleGenerativeAI.mockImplementation(() => mockAIClient);
   });
 
+  // Reset mocks before each test
   beforeEach(() => {
     jest.clearAllMocks();
 
     _resetClientsForTest();
   });
 
+  // Test that more contexts are returned successfully
   it('get more contexts when calling moreContexts', async () => {
     const aiResponse = {
       response: {
@@ -144,6 +156,7 @@ describe('moreContexts', () => {
     ]);
   });
 
+  // Test that an error is thrown on Gemini API failure
   it('throws error on Gemini API failure', async () => {
     mockModel.generateContent.mockRejectedValue(new Error('AI fail'));
 

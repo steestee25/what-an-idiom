@@ -1,9 +1,11 @@
+// Set admin email for environment variable
 process.env.ADMIN = 'admin@example.com';
 
 const neo4j = require('neo4j-driver');
 const vocabularyService = require('../services/vocabularyService');
 const vocabularyQueries = require('../queries/vocabularyQueries');
 
+// Mock neo4j driver
 jest.mock('neo4j-driver');
 
 describe('vocabularyService.addIdiomVocabulary', () => {
@@ -37,6 +39,7 @@ describe('vocabularyService.addIdiomVocabulary', () => {
     ],
   };
 
+  // Test that admin can favorite idiom when not already favorite
   it('should favorite idiom as admin when not already favorite', async () => {
     mockSession.run
       // 1) checkIfIdiomAlreadyFavorite
@@ -64,6 +67,7 @@ describe('vocabularyService.addIdiomVocabulary', () => {
     expect(result).toBe(true);
   });
 
+  // Test that user favorites idiom from verified vocabulary when not already favorite
   it('should favorite idiom for user from verified vocabulary when not favorite', async () => {
     mockSession.run
       // 1) checkIfIdiomAlreadyFavorite
@@ -88,6 +92,7 @@ describe('vocabularyService.addIdiomVocabulary', () => {
     expect(result).toBe(true);
   });
 
+  // Test that user favorites idiom with new vocabulary when not verified
   it('should favorite idiom for user with new vocabulary when not verified', async () => {
     mockSession.run
       // 1) checkIfIdiomAlreadyFavorite
@@ -110,6 +115,7 @@ describe('vocabularyService.addIdiomVocabulary', () => {
     expect(result).toBe(true);
   });
 
+  // Test that user unfavorites idiom from verified vocabulary when already favorite
   it('should unfavorite idiom for non-admin user from verified vocabulary when already favorite', async () => {
     mockSession.run
       // 1) checkIfIdiomAlreadyFavorite → already favorite
@@ -129,6 +135,7 @@ describe('vocabularyService.addIdiomVocabulary', () => {
     expect(result).toBe(false);
   });
 
+  // Test that user unfavorites idiom when not verified and already favorite
   it('should unfavorite idiom for non-admin user when no verified', async () => {
     mockSession.run
       // 1) checkIfIdiomAlreadyFavorite → already favorite
@@ -148,6 +155,7 @@ describe('vocabularyService.addIdiomVocabulary', () => {
     expect(result).toBe(false);
   });
 
+  // Test that admin unfavorites idiom when already favorite
   it('should unfavorite idiom for admin user when already favorite', async () => {
     mockSession.run
       // 1) checkIfIdiomAlreadyFavorite → already favorite
@@ -165,6 +173,7 @@ describe('vocabularyService.addIdiomVocabulary', () => {
     expect(result).toBe(false);
   });
 
+  // Test that session is closed and errors are propagated
   it('should close session and propagate errors', async () => {
     mockSession.run.mockRejectedValue(new Error('Neo4j down'));
 

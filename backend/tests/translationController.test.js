@@ -10,6 +10,7 @@ describe('translateIdiom', () => {
   let mockReq;
   let mockRes;
 
+    // Set up fresh mocks before each test
   beforeEach(() => {
     jest.clearAllMocks();
     mockReq = {
@@ -22,6 +23,7 @@ describe('translateIdiom', () => {
     };
   });
 
+    // Test that 400 is returned if the idiom parameter is missing
   it('should respond with 400 if idiom param is missing', async () => {
     await translateIdiom(mockReq, mockRes);
 
@@ -31,6 +33,7 @@ describe('translateIdiom', () => {
     expect(translationService.translate).not.toHaveBeenCalled();
   });
 
+    // Test that translationService is called and translations are returned on success
   it('should call translationService and return translations on success', async () => {
     const fakeTranslations = { en: 'break a leg', es: '¡mucha mierda!' };
     mockReq.params.idiom = 'good_luck';
@@ -46,6 +49,7 @@ describe('translateIdiom', () => {
     expect(mockRes.status).not.toHaveBeenCalled();
   });
 
+    // Test that 500 is returned if the translation service throws an error
   it('should respond with 500 on service error', async () => {
     mockReq.params.idiom = 'good_luck';
     mockReq.auth.userId = 'user_123';
@@ -74,6 +78,7 @@ describe('moreContexts', () => {
     };
   });
 
+  // Test that 400 is returned if idiom or currentTranslations are missing
   it('should respond with 400 if idiom or currentTranslations is missing', async () => {
     // No body data
     await moreContexts(mockReq, mockRes);
@@ -92,6 +97,7 @@ describe('moreContexts', () => {
     expect(translationService.moreContexts).not.toHaveBeenCalled();
   });
 
+  // Test that translationService.moreContexts is called and contexts are returned on success
   it('should call translationService.moreContexts and return contexts on success', async () => {
     const fakeCurrent = [{ translation: 'Basta per oggi' }];
     const fakeMore = [{ translation: 'Basta per oggi', examplePhraseSourceLanguage: '...', examplePhraseTargetLanguage: '...' }];
@@ -105,6 +111,7 @@ describe('moreContexts', () => {
     expect(mockRes.status).not.toHaveBeenCalled();
   });
 
+  // Test that 500 is returned if the translation service throws an error
   it('should respond with 500 on service error', async () => {
     const curr = [{ translation: 'foo' }];
     mockReq.body = { idiom: 'call_it_a_day', currentTranslations: curr };
