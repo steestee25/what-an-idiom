@@ -6,11 +6,11 @@ import { getVocabulary } from '../api/vocabulary/vocabulary';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { createCollection, getCollections } from '../api/vocabulary/collection';
 
-jest.mock('../api/home/vocabulary', () => ({
+jest.mock('../api/vocabulary/vocabulary', () => ({
   getVocabulary: jest.fn(),
 }));
 
-jest.mock('../api/home/collection', () => ({
+jest.mock('../api/vocabulary/collection', () => ({
   createCollection: jest.fn(),
   getCollections: jest.fn(),
 }));

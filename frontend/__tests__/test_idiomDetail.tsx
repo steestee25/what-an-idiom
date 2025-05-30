@@ -16,7 +16,7 @@ const renderWithProviders = (ui: React.ReactElement) => {
 jest.mock('@clerk/clerk-expo');
 jest.mock('@react-navigation/native');
 jest.mock('../api/home/translation');
-jest.mock('../api/home/vocabulary');
+jest.mock('../api/vocabulary/vocabulary');
 jest.mock('expo-font', () => ({
     ...jest.requireActual('expo-font'),
     isLoaded: jest.fn().mockReturnValue(true),
