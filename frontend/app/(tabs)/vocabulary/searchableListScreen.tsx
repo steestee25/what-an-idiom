@@ -86,7 +86,7 @@ export function SearchableListScreen<T>({
 
             {/* Idiom or Collections List */}
             {data.length > 0 ? (
-                <ScrollView contentContainerStyle={{ padding: 10 }}>
+                <ScrollView contentContainerStyle={{ paddingHorizontal: 20, marginTop:"3%" }}>
                     {data.map(renderItem)}
                 </ScrollView>
             ) : (
