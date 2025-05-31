@@ -23,7 +23,7 @@ import { Appbar, Searchbar, Text, Chip } from 'react-native-paper';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import { COLORS } from '@/constants/theme';
 import { styles } from '../../../../styles/vocabulary/components/lists/searchableListScreen.styles';
-import { Props } from '@/types/vocabulary/searchableListScreen';
+import { Props } from '@/types/vocabulary/components/lists/searchableListScreen';
 
 
 export function SearchableListScreen<T>({

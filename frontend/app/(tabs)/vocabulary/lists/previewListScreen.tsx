@@ -4,7 +4,7 @@ import { Card, Text, Chip, Button } from 'react-native-paper';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import { COLORS } from '@/constants/theme';
 import { styles } from '../../../../styles/vocabulary/components/lists/previewListScreen.styles';
-import { PreviewListScreenProps } from '../../../../types/vocabulary/previewListScreen';
+import { PreviewListScreenProps } from '../../../../types/vocabulary/components/lists/previewListScreen';
 import IdiomCard from '../components/cards/idiomCard';
 import CollectionCard from '../components/cards/collectionCard';
 

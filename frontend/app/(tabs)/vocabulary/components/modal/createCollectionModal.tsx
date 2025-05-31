@@ -29,17 +29,7 @@ import { View, TouchableOpacity, Modal, ActivityIndicator } from 'react-native';
 import { Text, TextInput, Button } from 'react-native-paper';
 import { COLORS } from '@/constants/theme';
 import { styles } from '../../../../../styles/vocabulary/components/modal/createCollectionModal.styles';
-
-interface CreateCollectionModalProps {
-  visible: boolean;
-  onClose: () => void;
-  onConfirm: () => void;
-  collectionName: string;
-  setCollectionName: (name: string) => void;
-  isPublic: boolean;
-  setIsPublic: (value: boolean) => void;
-  isCreating: boolean;
-}
+import { CreateCollectionModalProps } from '@/types/vocabulary/components/modal/createCollectionModal';
 
 const CreateCollectionModal: React.FC<CreateCollectionModalProps> = ({
   visible,
