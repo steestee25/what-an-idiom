@@ -19,7 +19,6 @@ import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { Card, Text } from 'react-native-paper';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
-import { Idiom } from '@/types/vocabulary/idiom';
 import { styles } from '@/styles/vocabulary/components/cards/idiomCard.styles';
 import { COLORS } from '@/constants/theme';
 import { IdiomCardProps } from '@/types/vocabulary/components/cards/idiomCard';

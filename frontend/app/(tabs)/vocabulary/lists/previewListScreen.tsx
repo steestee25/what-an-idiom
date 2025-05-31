@@ -1,6 +1,19 @@
+/**
+ * @module PreviewListScreen
+ * @description 
+ * This component displays a preview list section for either idioms or collections
+ * on the Vocabulary screen. It shows up to 4 items and includes a "Load all" button
+ * that allows users to navigate to the full list.
+ * 
+ * It conditionally renders idiom or collection cards based on the `type` prop,
+ * and supports item press and full list navigation via callbacks.
+ *
+ * @param {PreviewListScreenProps} props - Props for rendering the preview list.
+ * @returns {JSX.Element} A React component for previewing idioms or collections.
+ */
 import React from 'react';
-import { View, TouchableOpacity } from 'react-native';
-import { Card, Text, Chip, Button } from 'react-native-paper';
+import { View } from 'react-native';
+import { Text, Button } from 'react-native-paper';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import { COLORS } from '@/constants/theme';
 import { styles } from '../../../../styles/vocabulary/components/lists/previewListScreen.styles';

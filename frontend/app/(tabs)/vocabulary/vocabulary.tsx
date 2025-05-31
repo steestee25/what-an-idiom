@@ -8,8 +8,8 @@
  * It includes logic for fetching idioms, handling loading state, and providing navigation for idiom details and collections.
  */
 import React, { useEffect, useState } from 'react';
-import { View, ScrollView, ActivityIndicator, Image, TouchableOpacity, Modal } from 'react-native';
-import { Appbar, Text, Card, Chip, Button, FAB, Portal, TextInput, Snackbar } from 'react-native-paper';
+import { View, ScrollView, ActivityIndicator, Image } from 'react-native';
+import { Appbar, Text, FAB, Portal, Snackbar } from 'react-native-paper';
 import { COLORS } from "@/constants/theme";
 import { styles } from '../../../styles/vocabulary/vocabulary.styles';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
