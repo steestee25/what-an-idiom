@@ -17,13 +17,9 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { TouchableOpacity, View } from 'react-native';
-import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
-import { Text, Card } from 'react-native-paper';
 import { Idiom } from '@/types/vocabulary/idiom';
-import { SearchableListScreen } from '../vocabulary/searchableListScreen';
-import { styles } from '../../../styles/vocabulary/allIdioms.styles';
-import { COLORS } from '@/constants/theme';
+import { SearchableListScreen } from './lists/searchableListScreen';
+import IdiomCard from './components/cards/idiomCard';
 
 export default function AllIdioms({ route, navigation }: { route: any; navigation: any }) {
   const [idioms, setIdioms] = useState<Idiom[]>([]);
@@ -57,34 +53,24 @@ export default function AllIdioms({ route, navigation }: { route: any; navigatio
     );
   }, [query, idioms]);
 
-   /**
-   * @function renderItem
-   * @description
-   * Renders each idiom item in a styled Card. Tapping an item navigates
-   * to the idiom detail screen.
-   *
-   * @param {Idiom} item - Idiom object to render.
-   * @param {number} index - Index of the idiom in the list.
-   * @returns {JSX.Element} Rendered idiom card.
-   */
-  const renderItem = (item: Idiom, index: number) => (
-    <Card key={item.idiom} style={styles.idiomCard}>
-      <Card.Content>
-        <TouchableOpacity
-          onPress={() => navigation.navigate('IdiomDetail', {
-            idiom: item,
-            idiomIndex: index,
-            source: 'allIdioms'
-          })}
-          activeOpacity={0.7}
-          style={styles.idiomRow}
-        >
-          <View style={styles.singleIdiom} />
-          <Text style={styles.idiomText}>{item.idiom}</Text>
-          <FontAwesome6 name="star" size={22} color={COLORS.lightBulb} style={{ marginRight: 8 }} solid />
-        </TouchableOpacity>
-      </Card.Content>
-    </Card>
+  /**
+  * @function renderItem
+  * @description
+  * Renders each idiom item in a styled Card. Tapping an item navigates
+  * to the idiom detail screen.
+  *
+  * @param {Idiom} item - Idiom object to render.
+  * @param {number} index - Index of the idiom in the list.
+  * @returns {JSX.Element} Rendered idiom card.
+  */
+
+  const renderItem = (item: any, index: number) => (
+    <IdiomCard key={item.id ?? index} item={item} index={index} onPress={(idiom, idx) =>
+      navigation.navigate('IdiomDetail', {
+        idiom,
+        idiomIndex: idx,
+        source: 'allIdioms'
+      })} />
   );
 
   return (

@@ -22,7 +22,7 @@ import { View, ScrollView, ActivityIndicator, Image } from 'react-native';
 import { Appbar, Searchbar, Text, Chip } from 'react-native-paper';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import { COLORS } from '@/constants/theme';
-import { styles } from '../../../styles/vocabulary/searchableListScreen.styles';
+import { styles } from '../../../../styles/vocabulary/components/lists/searchableListScreen.styles';
 import { Props } from '@/types/vocabulary/searchableListScreen';
 
 
