@@ -3,6 +3,7 @@ const neo4j = require('neo4j-driver');
 const vocabularyService = require('../services/vocabularyService');
 const vocabularyQueries = require('../queries/vocabularyQueries');
 
+// Mock neo4j driver
 jest.mock('neo4j-driver');
 
 describe('vocabularyService.getVocabulary', () => {
@@ -19,6 +20,7 @@ describe('vocabularyService.getVocabulary', () => {
     jest.clearAllMocks();
   });
 
+  // Mock data
   const userEmail = 'user@example.com';
   const sourceLanguage = 'eng';
   const targetLanguage = 'ita';
@@ -44,6 +46,7 @@ describe('vocabularyService.getVocabulary', () => {
     }
   ];
 
+  // Test that idioms are returned when query returns records
   it('should return idioms from query result', async () => {
     mockSession.run.mockResolvedValueOnce({
       records: [
@@ -63,6 +66,7 @@ describe('vocabularyService.getVocabulary', () => {
     expect(result).toEqual(mockIdioms);
   });
 
+  // Test that an empty array is returned when query yields no records
   it('should return empty array if no idioms in query result', async () => {
     mockSession.run.mockResolvedValueOnce({
       records: []
@@ -78,6 +82,7 @@ describe('vocabularyService.getVocabulary', () => {
     expect(result).toEqual([]);
   });
 
+  // Test that errors from session.run are propagated
   it('should propagate error if session.run throws', async () => {
     mockSession.run.mockRejectedValue(new Error('Neo4j down'));
 

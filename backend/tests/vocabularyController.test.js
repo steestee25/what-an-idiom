@@ -19,6 +19,7 @@ describe('addIdiomVocabulary', () => {
   let mockReq;
   let mockRes;
 
+  // Prepare common mock state before each test
   beforeEach(() => {
     jest.clearAllMocks();
     // Default AJV validator returns true
@@ -32,6 +33,7 @@ describe('addIdiomVocabulary', () => {
     users.getUser.mockResolvedValue({ emailAddresses: [{ emailAddress: 'test@ex.com' }] });
   });
 
+  // Test that 400 is returned when body JSON parsing fails
   it('should return 400 if JSON parsing of body fails', async () => {
     // simulate body getter throwing
     Object.defineProperty(mockReq, 'body', { get: () => { throw new Error('Unexpected token'); } });
@@ -45,6 +47,7 @@ describe('addIdiomVocabulary', () => {
     expect(vocabularyService.addIdiomVocabulary).not.toHaveBeenCalled();
   });
 
+  // Test that 400 is returned when AJV validation fails
   it('should return 400 if validation fails', async () => {
     // Validator returns false
     ajvCompileMock.mockReturnValue(() => false);
@@ -57,6 +60,7 @@ describe('addIdiomVocabulary', () => {
     expect(vocabularyService.addIdiomVocabulary).not.toHaveBeenCalled();
   });
 
+  // Test that favorite is returned when service succeeds
   it('should call service and return favorite on success', async () => {
     const favorite = { idiom: 'break_a_leg' };
     vocabularyService.addIdiomVocabulary.mockResolvedValue(favorite);
@@ -70,6 +74,7 @@ describe('addIdiomVocabulary', () => {
     expect(mockRes.json).toHaveBeenCalledWith({ favorite });
   });
 
+  // Test that 500 is returned when service throws an error
   it('should return 500 on service error', async () => {
     vocabularyService.addIdiomVocabulary.mockRejectedValue(new Error('DB down'));
 
@@ -101,8 +106,10 @@ describe('getVocabulary', () => {
     };
 
     users.getUser.mockResolvedValue({ emailAddresses: [{ emailAddress: 'test@ex.com' }] });
+
   });
 
+  // Test that 400 is returned when sourceLanguage or targetLanguage is missing
   it('should return 400 if sourceLanguage or targetLanguage are missing', async () => {
     mockReq.params = { sourceLanguage: 'en' }; // missing targetLanguage
 
@@ -112,8 +119,10 @@ describe('getVocabulary', () => {
     expect(mockRes.status).toHaveBeenCalledWith(400);
     expect(mockRes.json).toHaveBeenCalledWith({ error: 'Invalid JSON format' });
     expect(vocabularyService.getVocabulary).not.toHaveBeenCalled();
+
   });
 
+  // Test that vocabulary is returned when service succeeds
   it('should call service and return vocabulary on success', async () => {
     const vocab = [
       {
@@ -145,6 +154,7 @@ describe('getVocabulary', () => {
     expect(mockRes.json).toHaveBeenCalledWith(vocab);
   });
 
+  // Test that 500 is returned when service throws an error
   it('should return 500 on service error', async () => {
     vocabularyService.getVocabulary.mockRejectedValue(new Error('DB down'));
 

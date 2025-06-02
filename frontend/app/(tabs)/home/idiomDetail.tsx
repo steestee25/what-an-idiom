@@ -22,7 +22,7 @@ import ErrorView from './error';
 import { Translation } from '@/types';
 
 import { fetchMoreContexts, fetchTranslation } from '../../../api/home/translation';
-import { addIdiomVocabulary } from '../../../api/home/vocabulary';
+import { addIdiomVocabulary } from '../../../api/vocabulary/vocabulary';
 import { Idiom } from '@/types/vocabulary/idiom';
 
 /**

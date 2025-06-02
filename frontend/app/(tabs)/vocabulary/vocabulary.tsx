@@ -8,18 +8,18 @@
  * It includes logic for fetching idioms, handling loading state, and providing navigation for idiom details and collections.
  */
 import React, { useEffect, useState } from 'react';
-import { View, ScrollView, ActivityIndicator, Image, TouchableOpacity, Modal } from 'react-native';
-import { Appbar, Text, Card, Chip, Button, FAB, Portal, TextInput, Snackbar } from 'react-native-paper';
-import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
+import { View, ScrollView, ActivityIndicator, Image } from 'react-native';
+import { Appbar, Text, FAB, Portal, Snackbar } from 'react-native-paper';
 import { COLORS } from "@/constants/theme";
 import { styles } from '../../../styles/vocabulary/vocabulary.styles';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuth } from '@clerk/clerk-expo';
-import { getVocabulary } from '../../../api/home/vocabulary';
-import { createCollection, getCollections } from '../../../api/home/collection';
+import { getVocabulary } from '../../../api/vocabulary/vocabulary';
+import { createCollection, getCollections } from '../../../api/vocabulary/collection';
 import { Idiom } from '@/types/vocabulary/idiom';
-import { isLoading } from 'expo-font';
 import { useIsFocused } from '@react-navigation/native';
+import PreviewListScreen from './lists/previewListScreen';
+import CreateCollectionModal from './components/modal/createCollectionModal';
 
 type VocabularyScreenNavigationProp = NativeStackNavigationProp<any, any>;
 
@@ -47,7 +47,7 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
   const { getToken } = useAuth();
   const [modalVisible, setModalVisible] = useState(false);
   const [collectionName, setCollectionName] = useState('');
-  const [isPublic, setIsPublic] = useState(true); 
+  const [isPublic, setIsPublic] = useState(true);
   const [snackbarVisible, setSnackbarVisible] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState('');
   const [isCreatingCollection, setIsCreatingCollection] = useState(false);
@@ -70,7 +70,7 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
     }
   };
 
-  {/* Fetches collections data from API using user token and updates state. */}
+  {/* Fetches collections data from API using user token and updates state. */ }
   const fetchCollections = async () => {
     try {
       const token = await getToken();
@@ -180,7 +180,7 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
           <View style={styles.illustrationContainer}>
             {/* Illustration when no idioms or collections are present */}
             <Image
-              source={require('../../../assets/images/vocabulary/noIdioms.png')}
+              source={require('../../../assets/images/vocabulary/noResults.png')}
               style={styles.illustration}
               resizeMode="contain"
             />
@@ -193,107 +193,26 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
             {/* Idioms Section */}
             {vocabulary.length > 0 && (
               <>
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <Text variant='headlineMedium' style={styles.sectionTitle}>Idioms</Text>
-                </View>
-
-                <Card style={styles.idiomCard}>
-                  <Card.Content>
-                    {vocabulary.slice(0, 4).map((item, idx) => (
-                      <TouchableOpacity
-                        key={item.idiom}
-                        onPress={() => handleIdiomPress(item, idx)}
-                        activeOpacity={0.7}
-                        style={styles.idiomRow}
-                      >
-                        <View style={styles.singleIdiom} />
-                        <Text variant="titleLarge" style={styles.idiomText}>{item.idiom}</Text>
-                        <FontAwesome6 name="star" size={22} color={COLORS.lightBulb} style={{ marginRight: 8 }} solid />
-                      </TouchableOpacity>
-                    ))}
-                  </Card.Content>
-                </Card>
-
-                <Button
-                  mode="contained"
-                  buttonColor={COLORS.primaryLighter}
-                  labelStyle={{ fontFamily: 'ABeeZee-Medium' }}
-                  style={styles.loadAllButton}
-                  onPress={handleLoadAllPress}
-                  contentStyle={{ flexDirection: 'row-reverse' }}
-                  icon={({ size, color }) => (
-                    <FontAwesome6
-                      name="arrow-right"
-                      size={size}
-                      color={color}
-                    />
-                  )}>
-                  Load all
-                </Button>
+                <PreviewListScreen
+                  title="Idioms"
+                  items={vocabulary}
+                  type="idiom"
+                  onItemPress={handleIdiomPress}
+                  onLoadAllPress={handleLoadAllPress}
+                />
               </>
             )}
 
             {/* Collections Section */}
             {collections.length > 0 && (
               <>
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 32 }}>
-                  <Text variant="headlineMedium" style={styles.sectionTitle}>Collections</Text>
-                </View>
-
-                <View style={styles.collectionsWrapper}>
-                  {collections.slice(0, 4).map((collection, index) => (
-                    <Card key={index} style={styles.collectionCard}>
-                      <Card.Content>
-                        <View style={styles.collectionTopRow}>
-                          <FontAwesome6
-                            name={collection.isPublic ? "lock-open" : "lock"}
-                            size={22}
-                            color={collection.isPublic ? COLORS.primary : COLORS.myGrey}
-                            solid
-                          />
-
-                          <Text variant="titleLarge" style={styles.collectionLabel}>{collection.name}</Text>
-
-                          <FontAwesome6
-                            name="star"
-                            size={22}
-                            color={COLORS.lightBulb}
-                            solid
-                            style={styles.starIcon}
-                          />
-                        </View>
-
-                        <View style={styles.chipRow}>
-                          {collection.isPersonal && (
-                            <Chip style={styles.personalChip}>Personal</Chip>
-                          )}
-                          {collection.isCollectionVerified && (
-                            <Chip style={styles.verifiedChip}>Verified</Chip>
-                          )}
-                        </View>
-                      </Card.Content>
-                    </Card>
-                  ))}
-                </View>
-
-                <View style={{ marginTop: 24, marginBottom: 24 }}>
-                  <Button
-                    mode="contained"
-                    buttonColor={COLORS.primaryLighter}
-                    labelStyle={{ fontFamily: 'ABeeZee-Medium' }}
-                    style={styles.loadAllButton}
-                    onPress={handleLoadAllCollectionPress}
-                    contentStyle={{ flexDirection: 'row-reverse' }}
-                    icon={({ size, color }) => (
-                      <FontAwesome6
-                        name="arrow-right"
-                        size={size}
-                        color={color}
-                      />
-                    )}>
-                    Load all
-                  </Button>
-                </View>
+                <PreviewListScreen
+                  title="Collections"
+                  items={collections}
+                  type="collection"
+                  onItemPress={(collection, index) => { }}
+                  onLoadAllPress={handleLoadAllCollectionPress}
+                />
               </>
             )}
           </>
@@ -314,80 +233,16 @@ export default function Vocabulary({ navigation }: { navigation: VocabularyScree
         </Portal>
       )}
 
-      <Modal
-        transparent={true}
+      <CreateCollectionModal
         visible={modalVisible}
-        animationType="slide"
-        onRequestClose={() => setModalVisible(false)}
-      >
-        <View style={styles.modalContainer}>
-          <View style={styles.modalContainerInner}>
-            <Text variant='headlineSmall' style={{ marginBottom: 16 }}>Create Collection</Text>
-
-            {/* Collection Name Input */}
-            <Text variant="titleMedium" style={{ marginBottom: 6 }}>Collection Name</Text>
-            <TextInput
-              placeholder="Enter collection name"
-              value={collectionName}
-              onChangeText={setCollectionName}
-              mode="outlined"
-              style={{
-              }}
-            />
-
-            {/* Visibility Selector */}
-            <Text variant="titleMedium" style={{ marginBottom: 6, marginTop: 25 }}>Visibility</Text>
-            <View style={{ flexDirection: 'row', marginBottom: 16 }}>
-              <TouchableOpacity
-                onPress={() => setIsPublic(true)}
-                style={{
-                  paddingVertical: 8,
-                  paddingHorizontal: 16,
-                  borderRadius: 20,
-                  backgroundColor: isPublic ? COLORS.primary : COLORS.evenLighter,
-                  borderWidth: isPublic === false ? 1 : 0,
-                  borderColor: isPublic === false ? COLORS.myGrey : COLORS.primary,
-                  marginRight: 8,
-                }}
-              >
-                <Text style={{ color: isPublic ? COLORS.background : COLORS.myGrey }}>Public</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() => setIsPublic(false)}
-                style={{
-                  paddingVertical: 8,
-                  paddingHorizontal: 16,
-                  borderRadius: 20,
-                  backgroundColor: isPublic === false ? COLORS.primary : COLORS.evenLighter,
-                  borderWidth: isPublic === true ? 1 : 0,
-                  borderColor: isPublic === false ? COLORS.primary : COLORS.myGrey,
-                }}
-              >
-                <Text style={{ color: isPublic === false ? COLORS.background : COLORS.myGrey }}>Private</Text>
-              </TouchableOpacity>
-            </View>
-
-            {/* Action Buttons */}
-            <View style={styles.modalActionButtons}>
-              <Button mode="outlined" onPress={() => setModalVisible(false)}>
-                Close
-              </Button>
-              <Button
-                mode="contained"
-                disabled={isCreatingCollection}
-                onPress={async () => { handleCreateCollection() }}
-              >
-                {isCreatingCollection ? (
-                  <ActivityIndicator size="small" color={COLORS.lighter} />
-                ) : (
-                  "Confirm"
-                )}
-              </Button>
-            </View>
-          </View>
-        </View>
-      </Modal>
+        onClose={() => setModalVisible(false)}
+        onConfirm={handleCreateCollection}
+        collectionName={collectionName}
+        setCollectionName={setCollectionName}
+        isPublic={isPublic}
+        setIsPublic={setIsPublic}
+        isCreating={isCreatingCollection}
+      />
 
       <Portal>
         {/* Snackbar for feedback messages */}
