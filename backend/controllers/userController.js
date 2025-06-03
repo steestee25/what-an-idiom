@@ -1,7 +1,7 @@
-import { users } from '@clerk/clerk-sdk-node';
+const { users } = require('@clerk/clerk-sdk-node');
 const userService = require("../services/userService");
 
-export const createUser = async (req, res) => {
+const createUser = async (req, res) => {
     const { userId } = req.auth;
     const user = await users.getUser(userId);
     const userEmail = user.emailAddresses[0].emailAddress;
@@ -12,4 +12,8 @@ export const createUser = async (req, res) => {
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
+};
+
+module.exports = {
+    createUser,
 };

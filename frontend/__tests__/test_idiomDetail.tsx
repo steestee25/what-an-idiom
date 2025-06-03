@@ -1,11 +1,12 @@
 import React from 'react';
-import { Text } from 'react-native';
 import { render, waitFor, fireEvent } from '@testing-library/react-native';
 import IdiomDetail from '../app/(tabs)/home/idiomDetail';
 import { useAuth } from '@clerk/clerk-expo';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { fetchTranslation } from '../api/home/translation';
+import { fetchTranslation, fetchMoreContexts } from '../api/home/translation';
+import { addIdiomVocabulary } from '../api/vocabulary/vocabulary';
 import { Provider as PaperProvider } from 'react-native-paper';
+import { COLORS } from '@/constants/theme';
 
 const renderWithProviders = (ui: React.ReactElement) => {
     return render(<PaperProvider>{ui}</PaperProvider>);
@@ -15,6 +16,7 @@ const renderWithProviders = (ui: React.ReactElement) => {
 jest.mock('@clerk/clerk-expo');
 jest.mock('@react-navigation/native');
 jest.mock('../api/home/translation');
+jest.mock('../api/vocabulary/vocabulary');
 jest.mock('expo-font', () => ({
     ...jest.requireActual('expo-font'),
     isLoaded: jest.fn().mockReturnValue(true),
@@ -25,6 +27,8 @@ const mockedUseAuth = useAuth as jest.Mock;
 const mockedUseRoute = useRoute as jest.Mock;
 const mockedUseNavigation = useNavigation as jest.Mock;
 const mockedFetchTranslation = fetchTranslation as jest.Mock;
+const mockedFetchMoreContexts = fetchMoreContexts as jest.Mock;
+const mockedAddIdiomVocabulary = addIdiomVocabulary as jest.Mock;
 
 describe('IdiomDetail', () => {
     beforeEach(() => {
@@ -45,12 +49,14 @@ describe('IdiomDetail', () => {
         });
     });
 
+    // Test that checks if component shows loading spinner initially
     it('renders loading indicator initially', () => {
         const { getByTestId } = renderWithProviders(<IdiomDetail />);
         // Expect an element with testID 'loading-indicator' to exist in the DOM at the start
         expect(getByTestId('loading-indicator')).toBeTruthy();
     });
 
+    // Test that cehcks that valid idiom renders translation and context correctly
     it('displays translations and context when idiom is valid', async () => {
         // Mocking fetchTranslation to simulate a successful API response indicating that it is a valid idiom
         mockedFetchTranslation.mockResolvedValue({
@@ -79,26 +85,75 @@ describe('IdiomDetail', () => {
         });
     });
 
-    it('renders ErrorView for invalid idiom', async () => {
-        // Mock fetchTranslation response for an invalid idiom
+    // Test that checks if additional context phrases are displayed when button is pressed
+    it('displays additional context phrases when the button is pressed', async () => {
         mockedFetchTranslation.mockResolvedValue({
-            isIdiom: false,
+            isIdiom: true,
             isOffensive: false,
-            isIdiomVerified: false,
+            isIdiomVerified: true,
             translations: []
         });
 
-        const { getByText } = renderWithProviders(<IdiomDetail />);
+        mockedFetchMoreContexts.mockResolvedValue([
+            {
+                translation: 'Basta per oggi',
+                examplePhraseSourceLanguage: "It's getting late, let's call it a day.",
+                examplePhraseTargetLanguage: 'Si sta facendo tardi, basta per oggi.'
+            },
+            {
+                translation: 'Basta così',
+                examplePhraseSourceLanguage: "I'm tired, let's call it a day.",
+                examplePhraseTargetLanguage: 'Sono stanco, basta così.'
+            }
+        ]);
+
+        const { getByText, queryByText } = renderWithProviders(<IdiomDetail />);
         await waitFor(() => {
-            // The error view text is expected to include a message indicating the idiom is not recognized or is offensive
-            expect(getByText(/is either not recognized or is offensive/)).toBeTruthy();
+            expect(getByText('More context phrases')).toBeTruthy();
         });
 
+        fireEvent.press(getByText('More context phrases'));
+
+        await waitFor(() => {
+            expect(queryByText("It's getting late, let's call it a day.")).toBeTruthy();
+            expect(queryByText("I'm tired, let's call it a day.")).toBeTruthy();
+        });
     });
 
+    // Test that checks that the favorite icon toggles state when pressed
+    it('toggles favorite state when star icon is pressed', async () => {
+        mockedFetchTranslation.mockResolvedValue({
+            isIdiom: true,
+            isOffensive: false,
+            isIdiomVerified: true,
+            translations: [],
+        });
 
+        mockedAddIdiomVocabulary.mockResolvedValue({ favorite: true });
+
+        const { getByTestId, queryByTestId } = renderWithProviders(<IdiomDetail />);
+
+        await waitFor(() => {
+            expect(getByTestId('favorite-icon')).toBeTruthy();
+        });
+
+        const iconBefore = getByTestId('favorite-icon');
+        expect(iconBefore.props.style[0].color).toBe(COLORS.secondary);
+
+        fireEvent.press(getByTestId('favorite-icon'));
+
+        expect(getByTestId('favorite-spinner')).toBeTruthy();
+
+        await waitFor(() => {
+            const iconAfter = getByTestId('favorite-icon');
+            expect(iconAfter.props.style[0].color).toBe(COLORS.lightBulb);
+            expect(queryByTestId('favorite-spinner')).toBeNull();
+        });
+    });
+
+    // Test that verifies how component handles a translation API error
     it('displays Snackbar on fetch error', async () => {
-         // Simulate a rejected fetchTranslation promise to simulate an API error
+        // Simulate a rejected fetchTranslation promise to simulate an API error
         mockedFetchTranslation.mockRejectedValue(new Error('API error'));
 
         const { getByText } = renderWithProviders(<IdiomDetail />);
@@ -108,6 +163,7 @@ describe('IdiomDetail', () => {
         });
     });
 
+    // Test that checks if back button triggers navigation
     it('navigates back when back button is pressed', async () => {
         const mockGoBack = jest.fn();
         mockedUseNavigation.mockReturnValue({ goBack: mockGoBack });
@@ -127,7 +183,7 @@ describe('IdiomDetail', () => {
             expect(mockGoBack).toHaveBeenCalled();
         });
 
-        
+
     });
 
 });

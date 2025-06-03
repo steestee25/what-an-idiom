@@ -2,8 +2,10 @@ import { MD3LightTheme as DefaultTheme, MD3Theme } from 'react-native-paper';
 
 export const COLORS = {
   primary: "#769CDF",
+  primaryLighter: "#A1BBE9",
   secondary: "#565F71",
   lighter: "#E4EAF0",
+  evenLighter: "#eee",
   cards: "#EDEDF4",
   background: "#F9F9FF",
   surface: "#1A1A1A",
@@ -11,9 +13,9 @@ export const COLORS = {
   white: "#FFFFFF",
   myGrey: "#9CA3AF",
   lightBulb: "#EEB648",
-  verifiedOut: '#84C69B', 
+  verifiedOut: '#84C69B',
   verified: '#C2E7C6',
-  error:'#FF8080'
+  error: '#FF8080'
 } as const;
 
 const theme: MD3Theme = {

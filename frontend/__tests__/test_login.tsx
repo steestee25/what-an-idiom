@@ -49,6 +49,7 @@ describe('Login Component', () => {
     (useFonts as jest.Mock).mockReturnValue([true]);
   });
 
+  // Test that the login screen renders with correct UI elements
   it('renders correctly when fonts are loaded', () => {
     const { getByText } = renderWithProviders(<Login />);
 
@@ -63,6 +64,7 @@ describe('Login Component', () => {
 
   });
 
+  // Test that Google sign-in initiates and session is activated on success
   it('handles Google sign-in successfully', async () => {
     mockStartSSOFlow.mockResolvedValue({
       createdSessionId: 'test-session-id',
@@ -82,6 +84,7 @@ describe('Login Component', () => {
     });
   });
 
+  // Test if the user creation API is called after login when signed in
   it('creates user when signed in and Login button pressed', async () => {
     // Mock the auth state to simulate signed in user
     (useAuth as jest.Mock).mockReturnValue({
@@ -119,6 +122,7 @@ describe('Login Component', () => {
     });
   });
 
+  // Test that user creation only happens once even with multiple presses
   it('does not create user multiple times', async () => {
     // Mock the auth state to simulate signed in user
     (useAuth as jest.Mock).mockReturnValue({
@@ -159,6 +163,7 @@ describe('Login Component', () => {
     });
   });
 
+  // Test that error message is shown if Google sign-in fails
   it('shows snackbar when Google sign-in fails', async () => {
     mockStartSSOFlow.mockRejectedValue(new Error('OAuth error'));
 
@@ -168,7 +173,7 @@ describe('Login Component', () => {
     await act(async () => {
       fireEvent.press(googleButton);
     });
-    
+
     await waitFor(() => {
       expect(queryByText('Error during user creation.')).toBeTruthy();
     });

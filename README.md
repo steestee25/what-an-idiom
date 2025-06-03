@@ -69,6 +69,16 @@ The application follows a **React Native** frontend with a **Node.js backend** d
 ### Testbook for manual system tests
 Testbook for manual system tests [here](https://docs.google.com/spreadsheets/d/1udZGyxVaPIt7ArvuA53FtFdMSNGt2-1Qk07eXRvRmrI/edit?usp=sharing)
 
+### WAI - Application demo
+Video of application demo [here](https://drive.google.com/file/d/183wY-H1rgNtABMUO6piBqcTnvxF2VFqF/view?usp=sharing)
+
+### WAI - Screenshots of application screens
+Screenshots of application screens [here](https://drive.google.com/drive/folders/1mePjXUGubqf-eLZC05ydd8kZMzg7THEe?usp=sharing)
+
 ### Image Credits
 
 Smartphone image in the architecture taken from [here](https://it.freepik.com/vettori-gratuito/stile-piatto-dello-smartphone_95230902.htm#fromView=search&page=1&position=22&uuid=146a0bd0-3c37-4055-802d-5902e09f5213&query=smartphone+illustration)
+
+No results for translation image taken (and modified) from [here] (https://storyset.com/illustration/404-error-lost-in-space/amico)
+
+No results in filtering idioms or collections taken (and modified) from [here] (https://storyset.com/illustration/search/rafiki)
