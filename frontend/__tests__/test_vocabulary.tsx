@@ -2,15 +2,15 @@ import React from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import Vocabulary from '../app/(tabs)/vocabulary/vocabulary';
 import { Provider as PaperProvider } from 'react-native-paper';
-import { getVocabulary } from '../api/home/vocabulary';
+import { getVocabulary } from '../api/vocabulary/vocabulary';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { createCollection, getCollections } from '../api/home/collection';
+import { createCollection, getCollections } from '../api/vocabulary/collection';
 
-jest.mock('../api/home/vocabulary', () => ({
+jest.mock('../api/vocabulary/vocabulary', () => ({
   getVocabulary: jest.fn(),
 }));
 
-jest.mock('../api/home/collection', () => ({
+jest.mock('../api/vocabulary/collection', () => ({
   createCollection: jest.fn(),
   getCollections: jest.fn(),
 }));
@@ -124,6 +124,7 @@ describe('Vocabulary Screen', () => {
     );
   });
 
+  // Test that snackbar is shown when collections fetch fails
   test('shows error snackbar on collection fetch failure', async () => {
     (getVocabulary as jest.Mock).mockResolvedValue(mockIdioms);
     (getCollections as jest.Mock).mockRejectedValue(new Error('Fetch failed'));
@@ -165,6 +166,7 @@ describe('Vocabulary Screen', () => {
     });
   });
 
+  // Test that "Load all" for collections navigates to AllCollections screen
   test('navigates to AllCollections when Load all is pressed', async () => {
     //(getVocabulary as jest.Mock).mockResolvedValue(mockIdioms);
     (getCollections as jest.Mock).mockResolvedValue(mockCollections);
@@ -181,6 +183,7 @@ describe('Vocabulary Screen', () => {
     });
   });
 
+  // Test that collection chips are shown for personal and verified flags
   test('renders collection chips for personal and verified flags', async () => {
     (getVocabulary as jest.Mock).mockResolvedValue([]);
     (getCollections as jest.Mock).mockResolvedValue([
@@ -204,6 +207,7 @@ describe('Vocabulary Screen', () => {
 
   });
 
+  // Test that collection is created successfully from modal
   test('shows modal and creates a collection', async () => {
     (getVocabulary as jest.Mock).mockResolvedValue(mockIdioms);
     (createCollection as jest.Mock).mockResolvedValue({ message: 'OK' });
@@ -235,6 +239,7 @@ describe('Vocabulary Screen', () => {
     );
   });
 
+  // Test that error snackbar is shown if name is empty
   test('shows error snackbar if collection name is empty', async () => {
     (getVocabulary as jest.Mock).mockResolvedValue(mockIdioms);
 
@@ -256,6 +261,7 @@ describe('Vocabulary Screen', () => {
     expect(createCollection).not.toHaveBeenCalled();
   });
 
+  // Test that snackbar is shown when collection creation API fails
   test('shows error snackbar on API failure', async () => {
     (getVocabulary as jest.Mock).mockResolvedValue(mockIdioms);
     (createCollection as jest.Mock).mockRejectedValue(new Error('API Error'));

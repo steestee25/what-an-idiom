@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import AllCollections from '../app/(tabs)/vocabulary/allCollections';
-import { Provider as PaperProvider, TextInput } from 'react-native-paper';
+import { Provider as PaperProvider } from 'react-native-paper';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 // Mock FontAwesome6
@@ -11,23 +11,20 @@ jest.mock('@expo/vector-icons/FontAwesome6', () => 'FontAwesome6');
 jest.mock('react-native-paper', () => {
     const actualPaper = jest.requireActual('react-native-paper');
     const React = require('react');
-
     return {
         ...actualPaper,
-        Searchbar: ({ placeholder, onChangeText, value }: any) => {
-            return (
-                <actualPaper.TextInput
-                    placeholder={placeholder}
-                    onChangeText={onChangeText}
-                    value={value}
-                    accessibilityLabel="mock-searchbar"
-                />
-            );
-        },
+        Searchbar: ({ placeholder, onChangeText, value }: any) => (
+            <actualPaper.TextInput
+                placeholder={placeholder}
+                onChangeText={onChangeText}
+                value={value}
+                accessibilityLabel="mock-searchbar"
+            />
+        ),
     };
 });
 
-// Mock data
+// Mock collections data
 const mockCollections = [
     {
         name: 'Animals',
@@ -81,19 +78,13 @@ const renderWithProviders = () =>
     );
 
 describe('AllCollections Screen', () => {
+    // Test that collections passed through route params are rendered
     it('renders collections passed through route params', async () => {
-        const { getByText } = renderWithProviders();
 
-        await waitFor(() => {
-            expect(getByText('Animals')).toBeTruthy();
-        });
-    });
-
-    it('renders all collections correctly after loading', async () => {
         const { getByText, queryByText } = renderWithProviders();
 
         await waitFor(() => {
-            expect(queryByText('Loading all collections...')).toBeNull();
+            expect(queryByText('Loading your collections...')).toBeNull();
         });
 
         expect(getByText('Animals')).toBeTruthy();
@@ -101,9 +92,10 @@ describe('AllCollections Screen', () => {
         expect(getByText('Food')).toBeTruthy();
     });
 
+    // Test that collections are filtered based on search query
     it('filters collections based on search query', async () => {
         const { getByPlaceholderText, queryByText } = renderWithProviders();
-        const searchInput = getByPlaceholderText('Search collections...');
+        const searchInput = getByPlaceholderText('Search your collections...');
 
         fireEvent.changeText(searchInput, 'Tech');
 
@@ -114,29 +106,31 @@ describe('AllCollections Screen', () => {
         });
     });
 
+    // Test that empty state message is shown when no collections match search
     it('shows empty state illustration when no collections match', async () => {
         const { getByPlaceholderText, getByText } = renderWithProviders();
-        const searchInput = getByPlaceholderText('Search collections...');
+        const searchInput = getByPlaceholderText('Search your collections...');
 
-        fireEvent.changeText(searchInput, 'Nonexistent');
+        fireEvent.changeText(searchInput, 'NothingHere');
 
         await waitFor(() => {
             expect(getByText('No collections match your search!')).toBeTruthy();
         });
     });
 
+
+    // Test that correct filtered count of collections is displayed
     it('shows correct count of filtered collections', async () => {
         const { getByText, getByPlaceholderText } = renderWithProviders();
 
         await waitFor(() => {
-            expect(getByText('Showing 3 of 3 collections')).toBeTruthy();
+            expect(getByText('Showing 3 of 3')).toBeTruthy();
         });
 
-        fireEvent.changeText(getByPlaceholderText('Search collections...'), 'Food');
+        fireEvent.changeText(getByPlaceholderText('Search your collections...'), 'Food');
 
         await waitFor(() => {
-            expect(getByText('Showing 1 of 3 collections')).toBeTruthy();
+            expect(getByText('Showing 1 of 3')).toBeTruthy();
         });
     });
-
 });
