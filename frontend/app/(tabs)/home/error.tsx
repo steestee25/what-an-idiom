@@ -19,6 +19,7 @@ export default function Error({ idiom }: IdiomDetailErrorProps) {
         <View style={styles.container}>
             <View style={styles.illustrationContainer}>
                 <Image
+                    testID='error-image'
                     source={require('../../../assets/images/home/error.png')}
                     style={styles.illustration}
                     resizeMode="contain"

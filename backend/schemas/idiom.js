@@ -1,6 +1,6 @@
-import { SchemaType } from "@google/generative-ai";
+const { SchemaType } = require("@google/generative-ai");
 
-export const idiomSchema = {
+const idiomSchema = {
     type: "object",
     properties: {
         isIdiom: {type: "boolean"},
@@ -33,7 +33,7 @@ export const idiomSchema = {
     required: ["idiom", "sourceLanguage", "targetLanguage", "translations"]
 };
 
-export const geminiSchema = {
+const translationSchema = {
     description: "Object that contains the searched idiom and a list of translation objects",
     type: SchemaType.OBJECT,
     properties: {
@@ -100,4 +100,39 @@ export const geminiSchema = {
     },
     required: ["isIdiom", "isIdiomVerified", "isOffensive", "idiom", "sourceLanguage", "targetLanguage", "translations"],
     propertyOrdering: ["isIdiom", "isOffensive", "idiom", "sourceLanguage", "targetLanguage", "translations"]
+};
+
+const moreContextsSchema = {
+    description: "List of translation objects",
+    type: SchemaType.ARRAY,
+    minItems: 2,
+    maxItems: 2,
+    items: {
+        type: SchemaType.OBJECT,
+        properties: {
+            translation: {
+                type: SchemaType.STRING,
+                description: "Idiom's translation (whith first letter capitalized)",
+                nullable: false,
+            },
+            examplePhraseSourceLanguage: {
+                type: SchemaType.STRING,
+                description: "Example phrase in source language that contains the idiom",
+                nullable: false,
+            },
+            examplePhraseTargetLanguage: {
+                type: SchemaType.STRING,
+                description: "Example phrase in target language that contains the translated idiom",
+                nullable: false,
+            }
+        },
+        required: ["translation", "examplePhraseSourceLanguage", "examplePhraseTargetLanguage"],
+        propertyOrdering: ["translation", "examplePhraseSourceLanguage", "examplePhraseTargetLanguage"]
+    }
+};
+
+module.exports = {
+    idiomSchema,
+    translationSchema,
+    moreContextsSchema,
 };

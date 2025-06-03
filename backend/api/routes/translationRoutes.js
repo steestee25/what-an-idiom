@@ -1,16 +1,16 @@
 const express = require('express');
-import { ClerkExpressRequireAuth } from '@clerk/clerk-sdk-node'; 
-const translationController = require('../controllers/translationController');
+const { ClerkExpressRequireAuth } = require('@clerk/clerk-sdk-node');
+const translationController = require('../../controllers/translationController');
 
 const router = express.Router();
 
 /**
  * @swagger
- * /translation/protected/{idiom}:
+ * /translation/{idiom}:
  *   get:
  *     summary: Retrieve translations for the specified idiom (requires authentication)
  *     description: >
- *     This **protected** endpoint returns returns translation data for a given idiom, including:
+ *     This **protected** endpoint returns translation data for a given idiom, including:
  *       - Whether the input is an idiom
  *       - Whether it's offensive
  *       - Whether it has been verified
@@ -76,11 +76,60 @@ const router = express.Router();
  *       500:
  *         description: Internal server error
  */
-router.get('/protected/:idiom', ClerkExpressRequireAuth({
-    secretKey: process.env.CLERK_SECRET_KEY,
-    onError: (error) => {
-      console.error('Authentication error:', error);
-    }
-  }), translationController.translateIdiom);
+router.get('/:idiom', ClerkExpressRequireAuth({
+  secretKey: process.env.CLERK_SECRET_KEY,
+  onError: (error) => {
+    console.error('Authentication error:', error);
+  }
+}), translationController.translateIdiom);
+
+/**
+ * @swagger
+ * /translation/moreContexts:
+ *   post:
+ *     summary: Retrieve more context phrases for a specific idiom (requires authentication)
+ *     description: >
+ *       This **protected** endpoint returns more context phrases for a given idiom
+ *       
+ *     tags:
+ *       - Translations
+ *     responses:
+ *       200:
+ *         description: "List of additional contexts"
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               minItems: 2
+ *               maxItems: 2
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   translation:
+ *                     type: string
+ *                   examplePhraseSourceLanguage:
+ *                     type: string
+ *                   examplePhraseTargetLanguage:
+ *                     type: string
+ *                 required:
+ *                   - translation
+ *                   - examplePhraseSourceLanguage
+ *                   - examplePhraseTargetLanguage
+ *               example:
+ *                 - translation: "Basta per oggi"
+ *                   examplePhraseSourceLanguage: "It's getting late, let's call it a day."
+ *                   examplePhraseTargetLanguage: "Si sta facendo tardi, basta per oggi."
+ *                 - translation: "Basta così"
+ *                   examplePhraseSourceLanguage: "I'm tired, let's call it a day."
+ *                   examplePhraseTargetLanguage: "Sono stanco, basta così."
+ *       500:
+ *         description: Internal server error
+ */
+router.post('/moreContexts', ClerkExpressRequireAuth({
+  secretKey: process.env.CLERK_SECRET_KEY,
+  onError: (error) => {
+    console.error('Authentication error:', error);
+  }
+}), translationController.moreContexts);
 
 module.exports = router;
